@@ -1,27 +1,49 @@
 const express = require('express');
-const app = express();
 const path = require('path');
-const conectToMongo = require('./database/conection')
-const router = require('./routes/api');
+const connectToMongo = require('./database/conection');
 const routerApi = require('./routes/api');
-app.use(express.json());
 
-const port = 3000;
-app.use(express.static('FRONTEND'));
-app.use('/controlers', express.static('../FRONTEND/controllers'));
-app.use('/views', express.static('../FORNTEND/views'));
-app.use('/assets', express.static('../FORNTEND/assets'));
-app.use(express.static(path.join(__dirname, '../FRONTEND')));
-app.use('/storage/imgs', express.static(path.join(__dirname, 'libs', 'storage', 'imgs')));
-app.use('/storage/videos', express.static(path.join(__dirname, 'libs', 'storage', 'videos')));
-+
-conectToMongo();
+const app = express();
+const port = Number(process.env.PORT) || 3000;
+const frontendRoot = path.resolve(__dirname, '../FRONTEND');
+const storageRoot = path.resolve(__dirname, 'libs/storage');
 
+app.disable('x-powered-by');
+app.use(express.json({ limit: '100kb' }));
 
-//app.use('/controllers', express.static(path.join(__dirname, 'FRONTEND/controllers')));
+app.use(express.static(frontendRoot));
+app.use('/storage/imgs', express.static(path.join(storageRoot, 'imgs')));
+app.use('/storage/videos', express.static(path.join(storageRoot, 'videos')));
 
-app.use(router);
 app.use('/', routerApi);
-app.listen(port, () =>{
-    console.log(`SakuraVoid Corriendo en el puerto ${port}!`);
-})
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  if (res.headersSent) return next(err);
+
+  res.status(err.statusCode || 500).json({
+    error: 'Error interno del servidor'
+  });
+});
+
+async function startServer() {
+  if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET no está configurada');
+  }
+
+  await connectToMongo();
+  console.log('Conectado a MongoDB Atlas');
+
+  return app.listen(port, () => {
+    console.log(`SakuraVoid corriendo en el puerto ${port}`);
+  });
+}
+
+if (require.main === module) {
+  startServer().catch(err => {
+    console.error('No se pudo iniciar SakuraVoid:', err.message);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { app, startServer };

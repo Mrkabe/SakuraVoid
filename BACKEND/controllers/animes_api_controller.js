@@ -1,126 +1,200 @@
 const Anime = require('../models/anime');
 const Episode = require('../models/episode');
+const mongoose = require('mongoose');
 const path = require('path');
+const fs = require('fs/promises');
 
+const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
 
-// Crear un anime 
+const MAX_TITLE_LENGTH = 150;
+const MAX_DESCRIPTION_LENGTH = 5000;
+const storageRoot = path.resolve(__dirname, '../libs/storage');
 
+const getPublicFileUrl = (directory, filename) =>
+  `/storage/${directory}/${encodeURIComponent(filename)}`;
+
+const removeStoredFile = async (fileUrl, directory) => {
+  if (!fileUrl) return;
+
+  let filename;
+  try {
+    filename = path.isAbsolute(fileUrl)
+      ? path.basename(fileUrl)
+      : path.basename(new URL(fileUrl, 'http://localhost').pathname);
+  } catch {
+    return;
+  }
+
+  if (!filename || filename === '.' || filename === path.sep) return;
+
+  const directoryPath = path.resolve(storageRoot, directory);
+  const filePath = path.resolve(directoryPath, filename);
+  if (path.dirname(filePath) !== directoryPath) return;
+
+  try {
+    await fs.unlink(filePath);
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+  }
+};
+
+const validateAnimeFields = (title, description, { allowMissingTitle = false } = {}) => {
+  if (!allowMissingTitle || title !== undefined) {
+    if (typeof title !== 'string' || !title.trim()) {
+      return 'El título es obligatorio';
+    }
+    if (title.trim().length > MAX_TITLE_LENGTH) {
+      return `El título no puede superar ${MAX_TITLE_LENGTH} caracteres`;
+    }
+  }
+
+  if (description !== undefined && typeof description !== 'string') {
+    return 'La descripción debe ser texto';
+  }
+
+  if (typeof description === 'string' && description.length > MAX_DESCRIPTION_LENGTH) {
+    return `La descripción no puede superar ${MAX_DESCRIPTION_LENGTH} caracteres`;
+  }
+
+  return null;
+};
+
+const invalidIdResponse = (res) =>
+  res.status(400).json({ error: 'ID de anime inválido' });
+
+// Crear un anime
 exports.createAnime = async (req, res) => {
   const { title, description } = req.body;
 
-  if (!title || !req.file || !req.user) {
+  if (!req.user || !req.file) {
     return res.status(400).json({ error: 'Faltan campos requeridos' });
   }
 
-  const imgUrl = `${req.protocol}://${req.get('host')}/storage/imgs/${req.file.filename}`;
+  const validationError = validateAnimeFields(title, description);
+  if (validationError) return res.status(400).json({ error: validationError });
 
   try {
     const newAnime = new Anime({
-      title,
-      description,
+      title: title.trim(),
+      description: description?.trim(),
       uploadedBy: req.user._id,
-      imgUrl,
-      episodes: [] // Inicialmente vacío
+      imgUrl: getPublicFileUrl('imgs', req.file.filename),
+      episodes: []
     });
 
     await newAnime.save();
     res.status(201).json(newAnime);
   } catch (err) {
+    await removeStoredFile(req.file.path, 'imgs').catch(cleanupErr =>
+      console.error('Error al limpiar imagen fallida:', cleanupErr)
+    );
     console.error(err);
     res.status(500).json({ error: 'Error al guardar el anime' });
   }
 };
 
 // Obtener todos los animes
-exports.getAllAnimes = (req, res) => {
-  Anime.find()
-    .populate('uploadedBy', 'name email') // ← podría estar fallando aquí
-    .populate('episodes')
-    .then(animes => res.json(animes))
-    .catch(err => {
-      console.error("Error al obtener animes:", err); // 👈 IMPORTANTE para ver el error real
-      res.status(500).json({ error: 'Error al obtener animes' });
-    });
+exports.getAllAnimes = async (req, res) => {
+  try {
+    const animes = await Anime.find()
+      .populate('uploadedBy', 'name email')
+      .populate('episodes');
+
+    res.json(animes);
+  } catch (err) {
+    console.error('Error al obtener animes:', err);
+    res.status(500).json({ error: 'Error al obtener animes' });
+  }
 };
 
-
-
 // Obtener un anime por ID
-exports.getAnimeById = (req, res) => {
+exports.getAnimeById = async (req, res) => {
   const id = req.params.id;
-  Anime.findById(id)
-    .populate('uploadedBy', 'name')
-    .populate('episodes')
-    .then(anime => {
-      if (!anime) return res.status(404).json({ error: 'Anime no encontrado' });
-      res.json(anime);
-    })
-    .catch(err => {
-      console.error(err);
-      res.status(500).json({ error: 'Error al buscar anime' });
-    });
-}
+
+  if (!isValidObjectId(id)) return invalidIdResponse(res);
+
+  try {
+    const anime = await Anime.findById(id)
+      .populate('uploadedBy', 'name')
+      .populate('episodes');
+
+    if (!anime) return res.status(404).json({ error: 'Anime no encontrado' });
+    res.json(anime);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al buscar anime' });
+  }
+};
 
 // Eliminar anime y sus episodios
- exports.deleteAnime = (req, res) => {
-
+exports.deleteAnime = async (req, res) => {
   const id = req.params.id;
 
-  Anime.findById(id)
-    .then(anime => {
-      if (!anime) return res.status(404).json({ error: 'Anime no encontrado' });
+  if (!isValidObjectId(id)) return invalidIdResponse(res);
 
-      if (!anime.uploadedBy.equals(req.user._id)) {
-        return res.status(403).json({ error: 'No tienes permiso para eliminar este anime' });
-      }
+  try {
+    const anime = await Anime.findById(id);
+    if (!anime) return res.status(404).json({ error: 'Anime no encontrado' });
 
-      Episode.deleteMany({ anime: anime._id })
-        .then(() => {
-          Anime.deleteOne({ _id: anime._id })
-            .then(() => res.json({ message: 'Anime eliminado correctamente' }))
-            .catch(err => {
-              console.error(err);
-              res.status(500).json({ error: 'Error al eliminar anime' });
-            });
-        })
-        .catch(err => {
-          console.error(err);
-          res.status(500).json({ error: 'Error al eliminar episodios' });
-        });
-    })
-    .catch(err => {
-      console.error(err);
-      res.status(500).json({ error: 'Error al buscar anime' });
-    });
-}
+    if (!anime.uploadedBy || !req.user || !anime.uploadedBy.equals(req.user._id)) {
+      return res.status(403).json({ error: 'No tienes permiso para eliminar este anime' });
+    }
+
+    await Episode.deleteMany({ anime: anime._id });
+    await Anime.deleteOne({ _id: anime._id });
+
+    res.json({ message: 'Anime eliminado correctamente' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar el anime y sus episodios' });
+  }
+};
 
 // Actualizar anime
 exports.updateAnime = async (req, res) => {
   const animeId = req.params.id;
   const { title, description } = req.body;
 
+  if (!isValidObjectId(animeId)) return invalidIdResponse(res);
+
+  const validationError = validateAnimeFields(title, description, { allowMissingTitle: true });
+  if (validationError) return res.status(400).json({ error: validationError });
+
   try {
     const anime = await Anime.findById(animeId);
     if (!anime) return res.status(404).json({ error: 'Anime no encontrado' });
 
-    if (!anime.uploadedBy.equals(req.user._id)) {
+    if (!anime.uploadedBy || !req.user || !anime.uploadedBy.equals(req.user._id)) {
       return res.status(403).json({ error: 'No autorizado para modificar este anime' });
     }
 
-    if (title) anime.title = title;
-    if (description) anime.description = description;
+    if (title !== undefined) {
+      anime.title = title.trim();
+    }
 
-    // ✅ Imagen nueva
+    if (description !== undefined) {
+      anime.description = description.trim();
+    }
+
+    const previousImageUrl = anime.imgUrl;
     if (req.file) {
-     anime.imgUrl = `${req.protocol}://${req.get("host")}/storage/imgs/${req.file.filename}`;
+      anime.imgUrl = getPublicFileUrl('imgs', req.file.filename);
     }
 
     await anime.save();
+
+    if (req.file && previousImageUrl !== anime.imgUrl) {
+      await removeStoredFile(previousImageUrl, 'imgs').catch(cleanupErr =>
+        console.error('Error al eliminar imagen anterior:', cleanupErr)
+      );
+    }
+
     res.status(200).json({ message: 'Anime actualizado correctamente', anime });
   } catch (err) {
+    await removeStoredFile(req.file?.path, 'imgs').catch(cleanupErr =>
+      console.error('Error al limpiar imagen fallida:', cleanupErr)
+    );
     console.error(err);
     res.status(500).json({ error: 'Error al actualizar anime' });
   }
 };
-
-

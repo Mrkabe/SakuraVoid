@@ -1,30 +1,47 @@
 const User = require('../models/user');
-const Anime = require('../models/anime');
-//autenticacion real
 const jwt = require('jsonwebtoken');
-const SECRET = 'tu_clave_secreta';
+const mongoose = require('mongoose');
+const { hashPassword, verifyPassword } = require('../libs/password');
+
+const SECRET = process.env.JWT_SECRET;
+
+const publicUser = (user) => ({
+  id: user._id,
+  name: user.name,
+  email: user.email
+});
 //---------------------------------------
 // Crear usuario
 exports.registerUser = (req, res) => {
   const { name, email, password } = req.body;
 
-  if (!name || !email || !password) {
+  if (typeof name !== 'string' || !name.trim() ||
+      typeof email !== 'string' || !email.trim() ||
+      typeof password !== 'string' || password.length < 8) {
     return res.status(400).json({ error: 'Faltan datos obligatorios' });
   }
 
-  const newUser = new User({ name, email, password, favoritos: [] });
-
-  newUser.save()
-    .then(user => res.status(201).json(user))
+  hashPassword(password)
+    .then(hashedPassword => new User({
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      password: hashedPassword,
+      favoritos: []
+    }).save())
+    .then(user => res.status(201).json({ user: publicUser(user) }))
     .catch(err => {
       console.error(err);
+      if (err.code === 11000) {
+        return res.status(409).json({ error: 'El correo ya está registrado' });
+      }
       res.status(500).json({ error: 'Error al crear usuario' });
     });
-}
+};
 
 // Obtener todos los usuarios
 exports.getAllUsers = (req, res) => {
   User.find()
+    .select('-password')
     .populate('favoritos', 'title')
     .then(users => res.json(users))
     .catch(err => res.status(500).json({ error: 'Error al obtener usuarios' }));
@@ -34,7 +51,12 @@ exports.getAllUsers = (req, res) => {
 exports.getUserById = (req, res) => {
   const id = req.params.id;
 
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ error: 'ID de usuario inválido' });
+  }
+
   User.findById(id)
+    .select('-password')
     .populate({
       path: 'favoritos',
       populate: {
@@ -70,8 +92,14 @@ exports.login = async (req, res) => {
   const { email, password } = req.body;
 
   try {
-    const user = await User.findOne({ email, password }); // si implementas hash usa bcrypt
-    if (!user) return res.status(401).json({ error: 'Credenciales inválidas' });
+    if (typeof email !== 'string' || typeof password !== 'string' || !SECRET) {
+      return res.status(401).json({ error: 'Credenciales inválidas' });
+    }
+
+    const user = await User.findOne({ email: email.trim().toLowerCase() });
+    if (!user || !(await verifyPassword(password, user.password))) {
+      return res.status(401).json({ error: 'Credenciales inválidas' });
+    }
 
     const token = jwt.sign({ id: user._id }, SECRET, { expiresIn: '1h' });
 
@@ -165,13 +193,30 @@ exports.updateProfile = async (req, res) => {
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ error: "Usuario no encontrado" });
 
-    if (name) user.name = name;
-    if (email) user.email = email;
-    if (password) user.password = password; // se asume que el modelo usa hash en middleware
+    if (name !== undefined) {
+      if (typeof name !== 'string' || !name.trim()) {
+        return res.status(400).json({ error: 'El nombre no puede estar vacío' });
+      }
+      user.name = name.trim();
+    }
+
+    if (email !== undefined) {
+      if (typeof email !== 'string' || !email.trim()) {
+        return res.status(400).json({ error: 'El correo no puede estar vacío' });
+      }
+      user.email = email.trim().toLowerCase();
+    }
+
+    if (password !== undefined) {
+      if (typeof password !== 'string' || password.length < 8) {
+        return res.status(400).json({ error: 'La contraseña debe tener al menos 8 caracteres' });
+      }
+      user.password = await hashPassword(password);
+    }
 
     await user.save();
 
-    res.status(200).json({ message: "Perfil actualizado", user });
+    res.status(200).json({ message: "Perfil actualizado", user: publicUser(user) });
   } catch (err) {
     console.error("Error al actualizar perfil:", err);
     res.status(500).json({ error: "Error al actualizar perfil" });

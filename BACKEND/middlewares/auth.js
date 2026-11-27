@@ -1,7 +1,7 @@
 
 const jwt = require('jsonwebtoken');
 const User = require('../models/user');
-const SECRET = 'tu_clave_secreta'; // usa .env
+const SECRET = process.env.JWT_SECRET;
 
 async function requireAuth(req, res, next) {
   const authHeader = req.headers.authorization;
@@ -11,6 +11,8 @@ async function requireAuth(req, res, next) {
   const token = authHeader.split(' ')[1];
 
   try {
+    if (!SECRET) return res.status(500).json({ error: 'La autenticación no está configurada' });
+
     const decoded = jwt.verify(token, SECRET);
     const user = await User.findById(decoded.id);
     if (!user) return res.status(401).send("Usuario no encontrado");
