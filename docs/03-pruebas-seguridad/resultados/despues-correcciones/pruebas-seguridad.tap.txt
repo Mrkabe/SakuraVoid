@@ -1,0 +1,170 @@
+
+> sakuravoid-backend@1.0.0 test
+> node --test "tests/**/*.test.js"
+
+TAP version 13
+# Subtest: escapeHtml neutraliza etiquetas y atributos
+ok 1 - escapeHtml neutraliza etiquetas y atributos
+  ---
+  duration_ms: 0.85174
+  type: 'test'
+  ...
+# Subtest: escapeHtml maneja valores vacíos y no textuales
+ok 2 - escapeHtml maneja valores vacíos y no textuales
+  ---
+  duration_ms: 0.124231
+  type: 'test'
+  ...
+# Subtest: urlSegura bloquea javascript: y data:
+ok 3 - urlSegura bloquea javascript: y data:
+  ---
+  duration_ms: 0.183861
+  type: 'test'
+  ...
+# Subtest: esObjectId solo acepta 24 caracteres hexadecimales
+ok 4 - esObjectId solo acepta 24 caracteres hexadecimales
+  ---
+  duration_ms: 0.158934
+  type: 'test'
+  ...
+# Subtest: T-06: rechaza un archivo HTML declarado como imagen PNG
+ok 5 - T-06: rechaza un archivo HTML declarado como imagen PNG
+  ---
+  duration_ms: 47.490282
+  type: 'test'
+  ...
+# Subtest: T-06: rechaza imágenes SVG (pueden contener JavaScript)
+ok 6 - T-06: rechaza imágenes SVG (pueden contener JavaScript)
+  ---
+  duration_ms: 6.98752
+  type: 'test'
+  ...
+# Subtest: T-06: rechaza un archivo que no es video aunque se declare video/mp4
+ok 7 - T-06: rechaza un archivo que no es video aunque se declare video/mp4
+  ---
+  duration_ms: 6.464295
+  type: 'test'
+  ...
+# Subtest: T-06: un archivo HTML en /storage no se entrega como text/html
+ok 8 - T-06: un archivo HTML en /storage no se entrega como text/html
+  ---
+  duration_ms: 7.642169
+  type: 'test'
+  ...
+# Subtest: T-21: las páginas incluyen Content-Security-Policy
+ok 9 - T-21: las páginas incluyen Content-Security-Policy
+  ---
+  duration_ms: 6.454967
+  type: 'test'
+  ...
+# Subtest: T-21: las páginas no se pueden incrustar en iframes (clickjacking)
+ok 10 - T-21: las páginas no se pueden incrustar en iframes (clickjacking)
+  ---
+  duration_ms: 4.517217
+  type: 'test'
+  ...
+# Subtest: T-21: las respuestas incluyen X-Content-Type-Options: nosniff
+ok 11 - T-21: las respuestas incluyen X-Content-Type-Options: nosniff
+  ---
+  duration_ms: 3.858954
+  type: 'test'
+  ...
+# Subtest: Control existente: no se revela la tecnología del servidor (X-Powered-By)
+ok 12 - Control existente: no se revela la tecnología del servidor (X-Powered-By)
+  ---
+  duration_ms: 3.79952
+  type: 'test'
+  ...
+# Subtest: Control existente: las rutas de escritura exigen token
+ok 13 - Control existente: las rutas de escritura exigen token
+  ---
+  duration_ms: 21.298457
+  type: 'test'
+  ...
+# Subtest: Control existente: rechaza un JWT sin firma (alg: none)
+ok 14 - Control existente: rechaza un JWT sin firma (alg: none)
+  ---
+  duration_ms: 5.145583
+  type: 'test'
+  ...
+# Subtest: Control existente: rechaza un JWT firmado con otro secreto
+ok 15 - Control existente: rechaza un JWT firmado con otro secreto
+  ---
+  duration_ms: 5.452556
+  type: 'test'
+  ...
+# Subtest: Control existente: los cuerpos JSON mayores a 100 KB se rechazan
+ok 16 - Control existente: los cuerpos JSON mayores a 100 KB se rechazan
+  ---
+  duration_ms: 5.074709
+  type: 'test'
+  ...
+# Subtest: Subida: acepta un PNG real y lo guarda con un nombre generado por el servidor
+ok 17 - Subida: acepta un PNG real y lo guarda con un nombre generado por el servidor
+  ---
+  duration_ms: 4.921278
+  type: 'test'
+  ...
+# Subtest: Subida: rechaza tipos fuera de la lista blanca (GIF)
+ok 18 - Subida: rechaza tipos fuera de la lista blanca (GIF)
+  ---
+  duration_ms: 3.703328
+  type: 'test'
+  ...
+# Subtest: T-17: si la petición falla, el archivo subido se borra del disco
+ok 19 - T-17: si la petición falla, el archivo subido se borra del disco
+  ---
+  duration_ms: 112.356038
+  type: 'test'
+  ...
+# Subtest: T-06: /storage sirve imágenes válidas con nosniff y CSP sandbox
+ok 20 - T-06: /storage sirve imágenes válidas con nosniff y CSP sandbox
+  ---
+  duration_ms: 4.960755
+  type: 'test'
+  ...
+# Subtest: T-21: la CSP no permite scripts en línea arbitrarios
+ok 21 - T-21: la CSP no permite scripts en línea arbitrarios
+  ---
+  duration_ms: 4.160619
+  type: 'test'
+  ...
+# Subtest: T-01: el inicio de sesión se bloquea tras 10 intentos fallidos
+ok 22 - T-01: el inicio de sesión se bloquea tras 10 intentos fallidos
+  ---
+  duration_ms: 41.721334
+  type: 'test'
+  ...
+# Subtest: T-02: el servidor no arranca con un JWT_SECRET corto
+ok 23 - T-02: el servidor no arranca con un JWT_SECRET corto
+  ---
+  duration_ms: 0.815935
+  type: 'test'
+  ...
+# Subtest: T-04/T-13: la lista de usuarios requiere sesión
+ok 24 - T-04/T-13: la lista de usuarios requiere sesión
+  ---
+  duration_ms: 16.090033
+  type: 'test'
+  ...
+# Subtest: T-14: los errores de entrada responden con mensajes genéricos
+ok 25 - T-14: los errores de entrada responden con mensajes genéricos
+  ---
+  duration_ms: 4.162657
+  type: 'test'
+  ...
+# Subtest: T-09: IDs inválidos se rechazan con 400 antes de consultar la base
+ok 26 - T-09: IDs inválidos se rechazan con 400 antes de consultar la base
+  ---
+  duration_ms: 4.848818
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 734.487098

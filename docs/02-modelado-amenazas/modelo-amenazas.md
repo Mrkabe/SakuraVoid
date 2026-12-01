@@ -403,7 +403,40 @@ Las [pruebas de la línea base](../03-pruebas-seguridad/informe-pruebas.md) camb
 
 Con estos cambios el modelo queda con **24 amenazas: 4 críticas, 6 altas, 8 medias y 6 bajas**.
 
-## 11. Referencias
+## 11. Riesgo residual después de las correcciones
+
+Después de la [fase de correcciones](../04-correcciones/registro-correcciones.md), el riesgo de cada amenaza queda así:
+
+| Amenaza | Riesgo inicial | Riesgo residual | Motivo |
+|---------|---------------|-----------------|--------|
+| T-01 Fuerza bruta | 🟠 Alto | 🟢 Bajo | Límite de 10 intentos fallidos por IP y correo. |
+| T-02 JWT con secreto débil | 🟡 Medio | 🟢 Bajo | Secreto mínimo de 32 caracteres y algoritmo fijo. |
+| T-03 Robo de token por XSS | 🔴 Crítico | 🟢 Bajo | Escape de salida + CSP sin `unsafe-inline`. |
+| T-04 Enumeración de usuarios | 🟡 Medio | 🟢 Bajo | Lista de usuarios con sesión, sin correo y paginada; límite de registros. |
+| T-05 XSS almacenado | 🔴 Crítico | 🟢 Bajo | Verificado en navegador: 27 ejecuciones → 0. |
+| T-06 Archivos HTML/SVG | 🔴 Crítico | 🟢 Bajo | Lista blanca, magic bytes, nombre UUID y CSP sandbox. |
+| T-07 Inyección NoSQL | 🟢 Bajo | 🟢 Bajo | `sanitizeFilter` y validación de IDs. |
+| T-08 IDOR | 🟡 Medio | 🟡 Medio | Control existente; falta prueba automatizada con base de datos (fase 6). |
+| T-09 Datos inválidos | 🟢 Bajo | 🟢 Bajo | Validación en controladores y modelos. |
+| T-10 CDN comprometido | 🟡 Medio | 🟢 Bajo | SRI en todos los recursos externos; dotLottie local. |
+| T-11 Dependencias | 🟠 Alto | 🟢 Bajo | 0 vulnerabilidades; Dependabot activo. |
+| T-12 Sin registro de eventos | 🟡 Medio | 🟢 Bajo | Logger estructurado con eventos de seguridad. |
+| T-13 Exposición de correos | 🟠 Alto | 🟢 Bajo | Correo solo para el dueño de la cuenta. |
+| T-14 Errores internos | 🟢 Bajo | 🟢 Bajo | Mensajes genéricos. |
+| T-15 Datos sensibles en logs | 🟡 Medio | 🟢 Bajo | Logs sin `req.user` y con campos prohibidos. |
+| T-16 Archivos huérfanos | 🟢 Bajo | 🟢 Bajo | Borrado en cascada. |
+| T-17 Agotamiento de disco | 🟠 Alto | 🟢 Bajo | Borrado al fallar y límite de subidas por usuario. |
+| T-18 Agotamiento de CPU | 🟡 Medio | 🟢 Bajo | Límites de peticiones y dependencias actualizadas. |
+| T-19 Cuentas masivas | 🟢 Bajo | 🟢 Bajo | Límite de registros por IP. |
+| T-20 Toma permanente de cuenta | 🟠 Alto | 🟢 Bajo | Contraseña actual obligatoria e invalidación de tokens. |
+| T-21 Cabeceras ausentes | 🟡 Medio | 🟢 Bajo | helmet con CSP; queda `style-src 'unsafe-inline'` como residual aceptado. |
+| T-22 Acceso directo a la base | 🔴 Crítico | 🔴 **Crítico** | **Pendiente del equipo:** cambiar credenciales de Atlas y `JWT_SECRET`, restringir IPs. |
+| T-23 Contraseñas en texto plano heredadas | 🟠 Alto | 🟠 **Alto** | **Pendiente del equipo:** revisar la colección `users`. |
+| T-24 Credenciales en la URL | 🟢 Bajo | 🟢 Bajo | Formularios con `method="post"`. |
+
+Las dos amenazas que siguen altas o críticas (T-22 y T-23) no se pueden resolver desde el código: dependen de acciones en MongoDB Atlas.
+
+## 12. Referencias
 
 1. Shostack, A. *Threat Modeling: Designing for Security*. Wiley, 2014.
 2. *Threat Modeling Manifesto*. https://www.threatmodelingmanifesto.org/

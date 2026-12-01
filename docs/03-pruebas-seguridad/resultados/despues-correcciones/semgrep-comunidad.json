@@ -1,0 +1,497 @@
+{
+  "version": "1.187.0",
+  "hallazgos": [
+    {
+      "regla": "javascript.lang.correctness.useless-assignment",
+      "severidad": "INFO",
+      "archivo": "BACKEND/controllers/users_api_controller.js",
+      "linea": 5,
+      "mensaje": "`const` is assigned twice; the first assignment is useless",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.correctness.useless-assignment",
+      "severidad": "INFO",
+      "archivo": "BACKEND/controllers/users_api_controller.js",
+      "linea": 6,
+      "mensaje": "`const` is assigned twice; the first assignment is useless",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.security.audit.detect-non-literal-fs-filename",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/libs/csp.js",
+      "linea": 31,
+      "mensaje": "Detected that function argument `dir` has entered the fs module. An attacker could potentially control the location of this file, to include going backwards in the directory with '../'. To address this, ensure that user-controlled variables in file paths are validated.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.detect-non-literal-fs-filename",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/libs/csp.js",
+      "linea": 32,
+      "mensaje": "Detected that function argument `dir` has entered the fs module. An attacker could potentially control the location of this file, to include going backwards in the directory with '../'. To address this, ensure that user-controlled variables in file paths are validated.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.path-traversal.path-join-resolve-traversal",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/libs/csp.js",
+      "linea": 32,
+      "mensaje": "Detected possible user input going into a `path.join` or `path.resolve` function. This could possibly lead to a path traversal vulnerability,  where the attacker can access arbitrary files stored in the file system. Instead, be sure to sanitize or validate user input first.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.path-traversal.path-join-resolve-traversal",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/libs/csp.js",
+      "linea": 32,
+      "mensaje": "Detected possible user input going into a `path.join` or `path.resolve` function. This could possibly lead to a path traversal vulnerability,  where the attacker can access arbitrary files stored in the file system. Instead, be sure to sanitize or validate user input first.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.path-traversal.path-join-resolve-traversal",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/libs/storage.js",
+      "linea": 87,
+      "mensaje": "Detected possible user input going into a `path.join` or `path.resolve` function. This could possibly lead to a path traversal vulnerability,  where the attacker can access arbitrary files stored in the file system. Instead, be sure to sanitize or validate user input first.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.detect-non-literal-fs-filename",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/libs/storage.js",
+      "linea": 111,
+      "mensaje": "Detected that function argument `ruta` has entered the fs module. An attacker could potentially control the location of this file, to include going backwards in the directory with '../'. To address this, ensure that user-controlled variables in file paths are validated.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.detect-non-literal-fs-filename",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/libs/storage.js",
+      "linea": 122,
+      "mensaje": "Detected that function argument `req` has entered the fs module. An attacker could potentially control the location of this file, to include going backwards in the directory with '../'. To address this, ensure that user-controlled variables in file paths are validated.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.path-traversal.path-join-resolve-traversal",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/libs/storage.js",
+      "linea": 190,
+      "mensaje": "Detected possible user input going into a `path.join` or `path.resolve` function. This could possibly lead to a path traversal vulnerability,  where the attacker can access arbitrary files stored in the file system. Instead, be sure to sanitize or validate user input first.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.path-traversal.path-join-resolve-traversal",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/libs/storage.js",
+      "linea": 191,
+      "mensaje": "Detected possible user input going into a `path.join` or `path.resolve` function. This could possibly lead to a path traversal vulnerability,  where the attacker can access arbitrary files stored in the file system. Instead, be sure to sanitize or validate user input first.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.path-traversal.path-join-resolve-traversal",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/libs/storage.js",
+      "linea": 191,
+      "mensaje": "Detected possible user input going into a `path.join` or `path.resolve` function. This could possibly lead to a path traversal vulnerability,  where the attacker can access arbitrary files stored in the file system. Instead, be sure to sanitize or validate user input first.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.detect-non-literal-fs-filename",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/libs/storage.js",
+      "linea": 195,
+      "mensaje": "Detected that function argument `dir` has entered the fs module. An attacker could potentially control the location of this file, to include going backwards in the directory with '../'. To address this, ensure that user-controlled variables in file paths are validated.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.detect-non-literal-fs-filename",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/libs/storage.js",
+      "linea": 195,
+      "mensaje": "Detected that function argument `url` has entered the fs module. An attacker could potentially control the location of this file, to include going backwards in the directory with '../'. To address this, ensure that user-controlled variables in file paths are validated.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.correctness.useless-assignment",
+      "severidad": "INFO",
+      "archivo": "BACKEND/routes/animes.js",
+      "linea": 4,
+      "mensaje": "`const` is assigned twice; the first assignment is useless",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.correctness.useless-assignment",
+      "severidad": "INFO",
+      "archivo": "BACKEND/routes/animes.js",
+      "linea": 5,
+      "mensaje": "`const` is assigned twice; the first assignment is useless",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.correctness.useless-assignment",
+      "severidad": "INFO",
+      "archivo": "BACKEND/routes/episodes.js",
+      "linea": 4,
+      "mensaje": "`const` is assigned twice; the first assignment is useless",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.correctness.useless-assignment",
+      "severidad": "INFO",
+      "archivo": "BACKEND/routes/episodes.js",
+      "linea": 5,
+      "mensaje": "`const` is assigned twice; the first assignment is useless",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.correctness.useless-assignment",
+      "severidad": "INFO",
+      "archivo": "BACKEND/routes/users.js",
+      "linea": 4,
+      "mensaje": "`const` is assigned twice; the first assignment is useless",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.correctness.useless-assignment",
+      "severidad": "INFO",
+      "archivo": "BACKEND/server.js",
+      "linea": 9,
+      "mensaje": "`const` is assigned twice; the first assignment is useless",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.correctness.useless-assignment",
+      "severidad": "INFO",
+      "archivo": "BACKEND/server.js",
+      "linea": 10,
+      "mensaje": "`const` is assigned twice; the first assignment is useless",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.express.security.audit.express-check-csurf-middleware-usage",
+      "severidad": "INFO",
+      "archivo": "BACKEND/server.js",
+      "linea": 20,
+      "mensaje": "A CSRF middleware was not detected in your express application. Ensure you are either using one such as `csurf` or `csrf` (see rule references) and/or you are properly doing CSRF validation in your routes with a token or cookies.",
+      "cwe": [
+        "CWE-352: Cross-Site Request Forgery (CSRF)"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.path-traversal.path-join-resolve-traversal",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/server.js",
+      "linea": 46,
+      "mensaje": "Detected possible user input going into a `path.join` or `path.resolve` function. This could possibly lead to a path traversal vulnerability,  where the attacker can access arbitrary files stored in the file system. Instead, be sure to sanitize or validate user input first.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 231,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-confirm",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 233,
+      "mensaje": "found confirm() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 241,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 245,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 286,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 305,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 309,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 338,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 352,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 356,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 382,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-confirm",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 384,
+      "mensaje": "found confirm() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 393,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 397,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/auth_controller.js",
+      "linea": 23,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/auth_controller.js",
+      "linea": 61,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/auth_controller.js",
+      "linea": 73,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/auth_controller.js",
+      "linea": 76,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/auth_controller.js",
+      "linea": 80,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/env.js",
+      "linea": 12,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/upload_controller.js",
+      "linea": 19,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/upload_controller.js",
+      "linea": 21,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/upload_controller.js",
+      "linea": 43,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/upload_controller.js",
+      "linea": 47,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/upload_controller.js",
+      "linea": 63,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/upload_controller.js",
+      "linea": 88,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/upload_controller.js",
+      "linea": 92,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 54,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 69,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 82,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 87,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-confirm",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 93,
+      "mensaje": "found confirm() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 105,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 110,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 296,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    }
+  ]
+}
