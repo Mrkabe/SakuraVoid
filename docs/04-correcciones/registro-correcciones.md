@@ -246,7 +246,21 @@ Los controladores responden con mensajes genéricos. El manejador global disting
 
 ### Verificaciones que requieren base de datos
 
-El control de propietario en animes y episodios (T-08), la ausencia del correo en respuestas reales (T-13), el borrado en cascada (T-16) y la invalidación de tokens (T-20) están implementados y revisados en el código. Su verificación con datos reales se hará en el pipeline de la fase 6, que levantará MongoDB en un contenedor.
+El control de propietario en animes y episodios (T-08), la ausencia del correo en respuestas reales (T-13), el borrado en cascada (T-16) y la invalidación de tokens (T-20) se verifican en las **pruebas de integración** que corren en el pipeline con un contenedor de MongoDB. Las 10 pasaron en la primera ejecución.
+
+### Correcciones adicionales encontradas por el pipeline
+
+Al construir el pipeline (fase 6), el DAST y CodeQL encontraron problemas que ninguna prueba anterior había detectado. Se corrigieron en la rama `ci/pipeline-seguridad`:
+
+| Hallazgo | Herramienta | Corrección | Commit |
+|----------|-------------|-----------|--------|
+| Multipart malformado provocaba error 500 en 4 rutas de subida | ZAP (escaneo activo) | Responde 400 | `964657e` |
+| `GET /users?q=%00` provocaba error 500 | ZAP (escaneo activo) | Rechaza caracteres de control con 400 | `964657e` |
+| Falta la cabecera `Permissions-Policy` | ZAP | Se agrega | `964657e` |
+| `js/path-injection` en `libs/storage.js` | CodeQL | Ruta reconstruida desde la carpeta fija y verificada | `4bc48ad` |
+| `js/client-side-request-forgery` en el frontend: `?id=../ruta` enviaba el token a otra ruta de la API | CodeQL | Solo se aceptan ObjectId válidos | `4bc48ad` |
+
+Detalle en [Seguridad en el pipeline](../05-pipeline/pipeline.md#5-ejecuciones-y-resultados).
 
 ## 6. Archivos modificados
 

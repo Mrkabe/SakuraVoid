@@ -1,5 +1,8 @@
 ﻿# SakuraVoid
 
+[![Seguridad CI](https://github.com/Mrkabe/SakuraVoid/actions/workflows/seguridad.yml/badge.svg)](https://github.com/Mrkabe/SakuraVoid/actions/workflows/seguridad.yml)
+[![CodeQL](https://github.com/Mrkabe/SakuraVoid/actions/workflows/codeql.yml/badge.svg)](https://github.com/Mrkabe/SakuraVoid/actions/workflows/codeql.yml)
+
 Plataforma web de streaming de anime donde cada usuario puede registrarse, subir sus propios animes y episodios, guardar favoritos y seguir a otros usuarios.
 
 Proyecto final del curso, enfocado en desarrollo seguro: requerimientos, modelado de amenazas, pruebas de seguridad (SAST/DAST/SCA), corrección de vulnerabilidades y seguridad en el pipeline de CI/CD.
@@ -104,6 +107,10 @@ Las rutas están montadas en la raíz del servidor. Las marcadas con 🔒 requie
 | DELETE | `/episodes/:id` 🔒 | Eliminar episodio propio |
 
 En `BACKEND/test.http` hay peticiones de ejemplo listas para usar con la extensión REST Client de VS Code.
+
+## Seguridad en el pipeline
+
+Cada push ejecuta en GitHub Actions: pruebas unitarias y de integración con MongoDB, SAST (Semgrep y CodeQL), SCA (`npm audit` y Dependency Review), búsqueda de secretos (Gitleaks) y DAST (OWASP ZAP contra la aplicación en ejecución). Detalle en [`docs/05-pipeline/`](docs/05-pipeline/pipeline.md).
 
 ## Documentación
 
