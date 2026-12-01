@@ -4,7 +4,8 @@ const userSchema = new mongoose.Schema({
   name: {
     type: String,
     required: [true, 'El nombre es obligatorio'],
-    trim: true
+    trim: true,
+    maxlength: [60, 'El nombre no puede superar 60 caracteres']
   },
   email: {
     type: String,
@@ -12,7 +13,8 @@ const userSchema = new mongoose.Schema({
     unique: true,
     lowercase: true,
     trim: true,
-    match: [/\S+@\S+\.\S+/, 'Formato de correo no válido']
+    maxlength: [254, 'El correo es demasiado largo'],
+    match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Formato de correo no válido']
   },
   password: {
     type: String,
@@ -35,6 +37,10 @@ const userSchema = new mongoose.Schema({
   joined_at: {
     type: Date,
     default: Date.now
+  },
+  // Fecha del último cambio de contraseña: los tokens anteriores dejan de ser válidos.
+  passwordChangedAt: {
+    type: Date
   }
 });
 
