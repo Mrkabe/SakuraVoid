@@ -1,0 +1,351 @@
+openapi: 3.0.3
+info:
+  title: SakuraVoid API
+  version: 1.0.0
+  description: >
+    API REST de SakuraVoid. Las rutas marcadas con seguridad bearerAuth requieren
+    el encabezado `Authorization: Bearer <token>` obtenido en /users/login.
+    Esta especificación también la usa OWASP ZAP en el pipeline para el análisis
+    dinámico (DAST) de la API.
+servers:
+  - url: http://localhost:3000
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    ObjectIdPath:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^[a-f0-9]{24}$'
+        example: 507f1f77bcf86cd799439011
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+    UsuarioPublico:
+      type: object
+      properties:
+        _id: { type: string }
+        name: { type: string }
+    Credenciales:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, example: usuario@example.com }
+        password: { type: string, format: password, minLength: 8, maxLength: 128, example: ContrasenaSegura123 }
+    Registro:
+      type: object
+      required: [name, email, password]
+      properties:
+        name: { type: string, maxLength: 60, example: Usuario de prueba }
+        email: { type: string, format: email, example: nuevo@example.com }
+        password: { type: string, format: password, minLength: 8, maxLength: 128, example: ContrasenaSegura123 }
+    ActualizarPerfil:
+      type: object
+      properties:
+        name: { type: string, maxLength: 60, example: Nombre nuevo }
+        email: { type: string, format: email }
+        password: { type: string, format: password, minLength: 8 }
+        currentPassword: { type: string, format: password, description: Obligatoria para cambiar correo o contraseña }
+    Anime:
+      type: object
+      properties:
+        _id: { type: string }
+        title: { type: string, maxLength: 150 }
+        description: { type: string, maxLength: 5000 }
+        imgUrl: { type: string, example: /storage/imgs/0b8f3c1e-9d1a-4c55-8f5a-2c1b7e4d9a10.png }
+        uploadedBy: { $ref: '#/components/schemas/UsuarioPublico' }
+        episodes:
+          type: array
+          items: { $ref: '#/components/schemas/Episodio' }
+    Episodio:
+      type: object
+      properties:
+        _id: { type: string }
+        title: { type: string, maxLength: 150 }
+        number: { type: integer, minimum: 1 }
+        videoUrl: { type: string }
+        anime: { type: string }
+
+  responses:
+    NoAutorizado:
+      description: Falta el token o no es válido
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    SolicitudInvalida:
+      description: Datos inválidos
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    DemasiadasSolicitudes:
+      description: Se superó el límite de peticiones
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+paths:
+  /users:
+    post:
+      summary: Registrar usuario
+      tags: [Usuarios]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Registro' }
+      responses:
+        '201': { description: Usuario creado }
+        '400': { $ref: '#/components/responses/SolicitudInvalida' }
+        '409': { description: El correo ya está registrado }
+        '429': { $ref: '#/components/responses/DemasiadasSolicitudes' }
+    get:
+      summary: Buscar usuarios por nombre (solo id y nombre)
+      tags: [Usuarios]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 50 }
+      responses:
+        '200':
+          description: Hasta 20 usuarios
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/UsuarioPublico' }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+
+  /users/login:
+    post:
+      summary: Iniciar sesión
+      tags: [Usuarios]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credenciales' }
+      responses:
+        '200': { description: Token JWT válido por 1 hora }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+        '429': { $ref: '#/components/responses/DemasiadasSolicitudes' }
+
+  /users/{id}:
+    get:
+      summary: Ver perfil (el correo solo lo ve el dueño)
+      tags: [Usuarios]
+      parameters: [{ $ref: '#/components/parameters/ObjectIdPath' }]
+      responses:
+        '200': { description: Perfil }
+        '400': { $ref: '#/components/responses/SolicitudInvalida' }
+        '404': { description: No encontrado }
+
+  /users/update:
+    put:
+      summary: Actualizar el perfil propio
+      tags: [Usuarios]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ActualizarPerfil' }
+      responses:
+        '200': { description: Perfil actualizado (incluye token nuevo si cambió la contraseña) }
+        '400': { $ref: '#/components/responses/SolicitudInvalida' }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+        '403': { description: Contraseña actual incorrecta }
+        '409': { description: El correo ya está registrado }
+
+  /users/delete:
+    delete:
+      summary: Eliminar la cuenta propia y su contenido
+      tags: [Usuarios]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Cuenta eliminada }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+
+  /users/favoritos:
+    patch:
+      summary: Agregar o quitar un anime de favoritos
+      tags: [Usuarios]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [animeId]
+              properties:
+                animeId: { type: string, pattern: '^[a-f0-9]{24}$' }
+      responses:
+        '200': { description: Favoritos actualizados }
+        '400': { $ref: '#/components/responses/SolicitudInvalida' }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+        '404': { description: Anime no encontrado }
+
+  /users/follow:
+    patch:
+      summary: Seguir o dejar de seguir a un usuario
+      tags: [Usuarios]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetUserId]
+              properties:
+                targetUserId: { type: string, pattern: '^[a-f0-9]{24}$' }
+      responses:
+        '200': { description: Relación actualizada }
+        '400': { $ref: '#/components/responses/SolicitudInvalida' }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+        '404': { description: Usuario no encontrado }
+
+  /animes:
+    get:
+      summary: Listar animes
+      tags: [Animes]
+      responses:
+        '200':
+          description: Lista de animes
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Anime' }
+    post:
+      summary: Crear anime con imagen de portada (JPEG, PNG o WebP, máx. 5 MB)
+      tags: [Animes]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [title, file]
+              properties:
+                title: { type: string, maxLength: 150 }
+                description: { type: string, maxLength: 5000 }
+                file: { type: string, format: binary }
+      responses:
+        '201': { description: Anime creado }
+        '400': { $ref: '#/components/responses/SolicitudInvalida' }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+        '413': { description: Archivo demasiado grande }
+
+  /animes/{id}:
+    parameters: [{ $ref: '#/components/parameters/ObjectIdPath' }]
+    get:
+      summary: Ver un anime con sus episodios
+      tags: [Animes]
+      responses:
+        '200': { description: Anime }
+        '400': { $ref: '#/components/responses/SolicitudInvalida' }
+        '404': { description: No encontrado }
+    put:
+      summary: Actualizar anime propio
+      tags: [Animes]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                title: { type: string, maxLength: 150 }
+                description: { type: string, maxLength: 5000 }
+                file: { type: string, format: binary }
+      responses:
+        '200': { description: Anime actualizado }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+        '403': { description: No es el propietario }
+    delete:
+      summary: Eliminar anime propio, sus episodios y archivos
+      tags: [Animes]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Anime eliminado }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+        '403': { description: No es el propietario }
+
+  /episodes:
+    post:
+      summary: Subir episodio (MP4 o WebM, máx. 100 MB)
+      tags: [Episodios]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [title, number, anime, file]
+              properties:
+                title: { type: string, maxLength: 150 }
+                number: { type: integer, minimum: 1 }
+                anime: { type: string, pattern: '^[a-f0-9]{24}$' }
+                file: { type: string, format: binary }
+      responses:
+        '201': { description: Episodio creado }
+        '400': { $ref: '#/components/responses/SolicitudInvalida' }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+        '403': { description: No es el propietario del anime }
+
+  /episodes/anime/{animeId}:
+    get:
+      summary: Listar episodios de un anime
+      tags: [Episodios]
+      parameters:
+        - name: animeId
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-f0-9]{24}$' }
+      responses:
+        '200': { description: Episodios ordenados por número }
+        '400': { $ref: '#/components/responses/SolicitudInvalida' }
+
+  /episodes/{id}:
+    parameters: [{ $ref: '#/components/parameters/ObjectIdPath' }]
+    put:
+      summary: Actualizar episodio propio
+      tags: [Episodios]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                title: { type: string, maxLength: 150 }
+                number: { type: integer, minimum: 1 }
+                file: { type: string, format: binary }
+      responses:
+        '200': { description: Episodio actualizado }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+        '403': { description: No es el propietario }
+    delete:
+      summary: Eliminar episodio propio y su video
+      tags: [Episodios]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Episodio eliminado }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+        '403': { description: No es el propietario }
