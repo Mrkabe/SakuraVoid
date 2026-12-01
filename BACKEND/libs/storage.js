@@ -15,7 +15,7 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 
-const storageRoot = path.join(__dirname, 'storage');
+const storageRoot = path.resolve(__dirname, 'storage');
 
 const TIPOS = {
   imgs: {
@@ -106,8 +106,19 @@ function crearMulter(dir) {
   });
 }
 
+// Ruta segura de un archivo recién subido: se reconstruye a partir de la
+// carpeta fija y del nombre generado por el servidor (solo el nombre base),
+// y se confirma que queda dentro de la carpeta de almacenamiento.
+function rutaSubida(file) {
+  if (!file?.destination || !file?.filename) return null;
+  const carpeta = path.resolve(file.destination);
+  if (path.dirname(carpeta) !== storageRoot) return null;
+  const ruta = path.join(carpeta, path.basename(file.filename));
+  return ruta.startsWith(carpeta + path.sep) ? ruta : null;
+}
+
 function borrarArchivo(ruta) {
-  if (!ruta) return;
+  if (!ruta || !ruta.startsWith(storageRoot + path.sep)) return;
   fs.unlink(ruta, err => {
     if (err && err.code !== 'ENOENT') console.error('No se pudo borrar el archivo subido:', err.code);
   });
@@ -119,7 +130,9 @@ function verificarContenido(dir) {
     if (!req.file) return next();
 
     try {
-      const handle = await fs.promises.open(req.file.path, 'r');
+      const ruta = rutaSubida(req.file);
+      if (!ruta) throw new Error('Ruta de archivo subido inválida');
+      const handle = await fs.promises.open(ruta, 'r');
       const cabecera = Buffer.alloc(16);
       try {
         await handle.read(cabecera, 0, cabecera.length, 0);
@@ -129,13 +142,13 @@ function verificarContenido(dir) {
 
       const tipo = TIPOS[dir][req.file.mimetype];
       if (!tipo || !tipo.firma(cabecera)) {
-        borrarArchivo(req.file.path);
+        borrarArchivo(ruta);
         req.file = undefined;
         return next(errorDeArchivo('El contenido del archivo no corresponde a un tipo permitido'));
       }
       next();
     } catch (err) {
-      borrarArchivo(req.file.path);
+      borrarArchivo(rutaSubida(req.file));
       next(err);
     }
   };
@@ -144,7 +157,7 @@ function verificarContenido(dir) {
 // Si la respuesta final es un error, borra el archivo que se haya subido.
 function limpiarSiFalla(req, res, next) {
   res.on('finish', () => {
-    if (res.statusCode >= 400 && req.file?.path) borrarArchivo(req.file.path);
+    if (res.statusCode >= 400 && req.file) borrarArchivo(rutaSubida(req.file));
   });
   next();
 }

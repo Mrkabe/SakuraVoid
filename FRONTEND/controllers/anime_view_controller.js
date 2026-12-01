@@ -19,8 +19,15 @@ async function loadAnime() {
 
   if (!animeId || !animeViewContainer) return;
 
+  // El ID viene de la URL: solo se aceptan IDs válidos de MongoDB, para que
+  // nadie pueda dirigir la petición a otra ruta de la API (p. ej. ?id=../users).
+  if (!esObjectId(animeId)) {
+    animeViewContainer.innerHTML = "<p style='color: white;'>Anime no válido.</p>";
+    return;
+  }
+
   try {
-    const res = await fetch(`${local_url}/animes/${animeId}`);
+    const res = await fetch(`${local_url}/animes/${encodeURIComponent(animeId)}`);
     if (!res.ok) throw new Error("Anime no encontrado");
     const anime = await res.json();
 

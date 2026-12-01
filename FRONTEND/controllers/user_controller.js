@@ -215,14 +215,12 @@ async function renderPerfilConsultado() {
   const params = new URLSearchParams(window.location.search);
   const perfilId = params.get("id");
 
-  if (!perfilId || !currentUser) {
-  if (bloque) bloque.style.display = "none";
-  return;
-}
-
-if (perfilId === currentUser.id) {
-  if (botonSeguir) botonSeguir.style.display = "none";
-}
+  // Solo IDs válidos de MongoDB (evita que ?id=../ruta apunte a otro endpoint).
+  if (!perfilId || !esObjectId(perfilId) || !currentUser) {
+    const bloqueOculto = document.getElementById("bloqueUsuarioConsultado");
+    if (bloqueOculto) bloqueOculto.style.display = "none";
+    return;
+  }
 
   const bloque = document.getElementById("bloqueUsuarioConsultado");
   const nombre = document.getElementById("nombreUsuarioConsultado");
@@ -230,12 +228,14 @@ if (perfilId === currentUser.id) {
   const botonSeguir = document.getElementById("btnSeguirUsuario");
   const contenedor = document.getElementById("ContenedorIndividualPerfilConsultado");
 
+  if (perfilId === currentUser.id && botonSeguir) botonSeguir.style.display = "none";
+
   try {
     // 1. Mostrar el bloque
     bloque.style.display = "block";
 
     // 2. Obtener info del usuario consultado
-    const res = await fetch(`${local_url}/users/${perfilId}`, {
+    const res = await fetch(`${local_url}/users/${encodeURIComponent(perfilId)}`, {
       headers: { Authorization: `Bearer ${token}` }
     });
     const usuario = await res.json();
