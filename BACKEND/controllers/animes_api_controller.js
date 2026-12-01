@@ -2,40 +2,23 @@ const Anime = require('../models/anime');
 const Episode = require('../models/episode');
 const mongoose = require('mongoose');
 const path = require('path');
-const fs = require('fs/promises');
+const User = require('../models/user');
+const { eliminarArchivoPublico } = require('../libs/storage');
+const logger = require('../libs/logger');
 
 const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
 
 const MAX_TITLE_LENGTH = 150;
 const MAX_DESCRIPTION_LENGTH = 5000;
-const storageRoot = path.resolve(__dirname, '../libs/storage');
 
 const getPublicFileUrl = (directory, filename) =>
   `/storage/${directory}/${encodeURIComponent(filename)}`;
 
+// Borra un archivo subido a partir de su URL pública o de su ruta en disco.
 const removeStoredFile = async (fileUrl, directory) => {
   if (!fileUrl) return;
-
-  let filename;
-  try {
-    filename = path.isAbsolute(fileUrl)
-      ? path.basename(fileUrl)
-      : path.basename(new URL(fileUrl, 'http://localhost').pathname);
-  } catch {
-    return;
-  }
-
-  if (!filename || filename === '.' || filename === path.sep) return;
-
-  const directoryPath = path.resolve(storageRoot, directory);
-  const filePath = path.resolve(directoryPath, filename);
-  if (path.dirname(filePath) !== directoryPath) return;
-
-  try {
-    await fs.unlink(filePath);
-  } catch (err) {
-    if (err.code !== 'ENOENT') throw err;
-  }
+  const url = path.isAbsolute(fileUrl) ? `/storage/${directory}/${path.basename(fileUrl)}` : fileUrl;
+  await eliminarArchivoPublico(url, directory);
 };
 
 const validateAnimeFields = (title, description, { allowMissingTitle = false } = {}) => {
@@ -88,7 +71,7 @@ exports.createAnime = async (req, res) => {
     await removeStoredFile(req.file.path, 'imgs').catch(cleanupErr =>
       console.error('Error al limpiar imagen fallida:', cleanupErr)
     );
-    console.error(err);
+    logger.error('error_animes', { ...logger.contexto(req), mensaje: err.message });
     res.status(500).json({ error: 'Error al guardar el anime' });
   }
 };
@@ -97,12 +80,12 @@ exports.createAnime = async (req, res) => {
 exports.getAllAnimes = async (req, res) => {
   try {
     const animes = await Anime.find()
-      .populate('uploadedBy', 'name email')
+      .populate('uploadedBy', 'name')
       .populate('episodes');
 
     res.json(animes);
   } catch (err) {
-    console.error('Error al obtener animes:', err);
+    logger.error('error_animes', { ...logger.contexto(req), mensaje: err.message });
     res.status(500).json({ error: 'Error al obtener animes' });
   }
 };
@@ -121,7 +104,7 @@ exports.getAnimeById = async (req, res) => {
     if (!anime) return res.status(404).json({ error: 'Anime no encontrado' });
     res.json(anime);
   } catch (err) {
-    console.error(err);
+    logger.error('error_animes', { ...logger.contexto(req), mensaje: err.message });
     res.status(500).json({ error: 'Error al buscar anime' });
   }
 };
@@ -140,12 +123,22 @@ exports.deleteAnime = async (req, res) => {
       return res.status(403).json({ error: 'No tienes permiso para eliminar este anime' });
     }
 
+    const episodios = await Episode.find({ anime: anime._id }).select('videoUrl').lean();
+
     await Episode.deleteMany({ anime: anime._id });
     await Anime.deleteOne({ _id: anime._id });
+    await User.updateMany({ favoritos: anime._id }, { $pull: { favoritos: anime._id } });
 
+    // Borra también la portada y los videos del disco (T-16).
+    await Promise.allSettled([
+      removeStoredFile(anime.imgUrl, 'imgs'),
+      ...episodios.map(e => removeStoredFile(e.videoUrl, 'videos'))
+    ]);
+
+    logger.info('anime_eliminado', { ...logger.contexto(req), anime: String(anime._id), episodios: episodios.length });
     res.json({ message: 'Anime eliminado correctamente' });
   } catch (err) {
-    console.error(err);
+    logger.error('error_animes', { ...logger.contexto(req), mensaje: err.message });
     res.status(500).json({ error: 'Error al eliminar el anime y sus episodios' });
   }
 };
@@ -194,7 +187,7 @@ exports.updateAnime = async (req, res) => {
     await removeStoredFile(req.file?.path, 'imgs').catch(cleanupErr =>
       console.error('Error al limpiar imagen fallida:', cleanupErr)
     );
-    console.error(err);
+    logger.error('error_animes', { ...logger.contexto(req), mensaje: err.message });
     res.status(500).json({ error: 'Error al actualizar anime' });
   }
 };
