@@ -34,6 +34,12 @@ app.use(helmet({
   referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
 }));
 
+// La app no usa cámara, micrófono, ubicación ni pagos: se desactivan esas APIs del navegador.
+app.use((req, res, next) => {
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+  next();
+});
+
 app.use(limiteGeneral);
 app.use(express.json({ limit: '100kb' }));
 

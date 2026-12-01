@@ -111,6 +111,11 @@ test('T-21: las páginas no se pueden incrustar en iframes (clickjacking)', asyn
   assert.ok(xfo || csp.includes('frame-ancestors'), 'Falta X-Frame-Options o frame-ancestors');
 });
 
+test('T-21: las respuestas incluyen Permissions-Policy', async () => {
+  const res = await request(app).get('/login.html');
+  assert.match(res.headers['permissions-policy'] || '', /camera=\(\)/);
+});
+
 test('T-21: las respuestas incluyen X-Content-Type-Options: nosniff', async () => {
   const res = await request(app).get('/login.html');
   assert.equal(res.headers['x-content-type-options'], 'nosniff');
@@ -266,5 +271,14 @@ test('T-14: los errores de entrada responden con mensajes genéricos', async () 
 
 test('T-09: IDs inválidos se rechazan con 400 antes de consultar la base', async () => {
   const res = await request(app).get('/episodes/anime/no-es-un-id');
+  assert.equal(res.status, 400);
+});
+
+test('DAST: un formulario multipart malformado responde 400, no 500', async () => {
+  const limite = 'LimiteDePrueba';
+  const res = await request(appDeSubida(uploadImage))
+    .post('/subir')
+    .set('Content-Type', `multipart/form-data; boundary=${limite}`)
+    .send(`--${limite}\r\nContent-Disposition: form-data; name="title"\r\n\r\nincompleto`);
   assert.equal(res.status, 400);
 });

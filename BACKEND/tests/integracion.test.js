@@ -179,6 +179,9 @@ describe('Integración con MongoDB', { skip: URI ? false : 'MONGO_URI_PRUEBAS no
     assert.equal(regex.status, 200);
     assert.equal(regex.body.length, 0, 'El texto .* se interpretó como expresión regular');
 
+    const nulo = await request(app).get('/users?q=%00').set(auth('beto'));
+    assert.equal(nulo.status, 400, 'Un byte nulo en la búsqueda provocó un error del servidor');
+
     const operador = await request(app).post('/users/login').send({ email: usuarios.ana.email, password: { $ne: null } });
     assert.equal(operador.status, 401);
   });

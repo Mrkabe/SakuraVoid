@@ -161,6 +161,17 @@ function manejarErrorMulter(err, req, res, next) {
     e.expose = true;
     return next(e);
   }
+
+  // Errores al interpretar el cuerpo multipart (por ejemplo "Unexpected end of
+  // form") son culpa de la petición, no del servidor: se responde 400.
+  // Los errores del sistema de archivos (ENOSPC, EACCES...) siguen siendo 500.
+  const esErrorDelSistema = typeof err.code === 'string' && /^E[A-Z]+$/.test(err.code);
+  if (!err.statusCode && !esErrorDelSistema) {
+    const e = new Error('El formulario enviado no es válido');
+    e.statusCode = 400;
+    e.expose = true;
+    return next(e);
+  }
   next(err);
 }
 
