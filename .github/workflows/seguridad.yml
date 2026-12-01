@@ -33,6 +33,11 @@ concurrency:
 env:
   NODE_VERSION: "22"
 
+# bash con -eo pipefail: si falla un comando dentro de una tubería, falla el paso.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   # ---------------------------------------------------------------------------
   pruebas:
@@ -104,7 +109,7 @@ jobs:
         run: |
           semgrep scan \
             --metrics=off --disable-version-check \
-            --config p/javascript --config p/nodejs --config p/secrets \
+            --config p/javascript --config p/nodejs --config p/owasp-top-ten --config p/secrets \
             --config .semgrep/reglas-sakuravoid.yml \
             --exclude node_modules --exclude FRONTEND/assets/vendor --exclude BACKEND/tests \
             --json --output semgrep.json \
@@ -320,7 +325,9 @@ jobs:
       - name: Errores del servidor durante el escaneo
         if: always()
         run: |
-          grep -c '"nivel":"error"' servidor.log || true
+          # Un error 500 durante el escaneo indica una entrada que el código no maneja bien.
+          echo "Errores registrados: $(grep -c '"nivel":"error"' servidor.log || true)"
+          grep '"nivel":"error"' servidor.log | cut -c1-500 | sort | uniq -c | sort -rn | head -20 || true
           cp servidor.log zap/servidor.log || true
 
       - name: Guardar reportes

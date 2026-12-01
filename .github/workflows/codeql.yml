@@ -45,3 +45,19 @@ jobs:
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: codeql-javascript
+          output: resultados-codeql
+
+      - name: Compuerta de calidad
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 .github/scripts/evaluar_sarif.py resultados-codeql/*.sarif | tee resumen-codeql.txt
+          { echo "### CodeQL"; echo '```'; cat resumen-codeql.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar resultados
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: codeql
+          path: resultados-codeql/
+          retention-days: 30
