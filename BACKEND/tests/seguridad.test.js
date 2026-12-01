@@ -8,6 +8,7 @@
 // si alguna ruta intenta consultarla.
 
 process.env.JWT_SECRET ||= 'secreto-solo-para-pruebas-'.padEnd(64, 'x');
+process.env.NODE_ENV ||= 'test';
 
 const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -20,7 +21,7 @@ const request = require('supertest');
 
 mongoose.set('bufferCommands', false);
 
-const { app } = require('../server');
+const { app, validarConfiguracion } = require('../server');
 const { uploadImage, uploadVideo } = require('../libs/storage');
 
 const storageDir = path.resolve(__dirname, '../libs/storage');
@@ -159,4 +160,111 @@ test('Control existente: los cuerpos JSON mayores a 100 KB se rechazan', async (
     .set('Content-Type', 'application/json')
     .send(JSON.stringify({ email: 'a@a.com', password: 'x'.repeat(200 * 1024) }));
   assert.equal(res.status, 413);
+});
+
+// ---------------------------------------------------------------------------
+// Pruebas agregadas en la fase de correcciones (regresión)
+// ---------------------------------------------------------------------------
+
+const PNG_VALIDO = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64'
+);
+
+test('Subida: acepta un PNG real y lo guarda con un nombre generado por el servidor', async () => {
+  const res = await request(appDeSubida(uploadImage))
+    .post('/subir')
+    .attach('file', PNG_VALIDO, { filename: '../../mi portada<script>.png', contentType: 'image/png' });
+
+  assert.equal(res.status, 201);
+  assert.match(res.body.filename, /^[0-9a-f-]{36}\.png$/, 'El nombre debe ser un UUID con extensión .png');
+});
+
+test('Subida: rechaza tipos fuera de la lista blanca (GIF)', async () => {
+  const gif = Buffer.from('R0lGODlhAQABAAAAACw=', 'base64');
+  const res = await request(appDeSubida(uploadImage))
+    .post('/subir')
+    .attach('file', gif, { filename: 'animado.gif', contentType: 'image/gif' });
+
+  assert.equal(res.status, 400);
+});
+
+test('T-17: si la petición falla, el archivo subido se borra del disco', async () => {
+  const prueba = express();
+  let rutaSubida;
+  prueba.post('/subir', uploadImage.single('file'), (req, res) => {
+    rutaSubida = req.file.path;
+    res.status(403).json({ error: 'No es tu anime' });
+  });
+
+  const res = await request(prueba)
+    .post('/subir')
+    .attach('file', PNG_VALIDO, { filename: 'portada.png', contentType: 'image/png' });
+
+  assert.equal(res.status, 403);
+  await new Promise(r => setTimeout(r, 100));
+  assert.equal(fs.existsSync(rutaSubida), false, 'El archivo quedó huérfano en disco');
+});
+
+test('T-06: /storage sirve imágenes válidas con nosniff y CSP sandbox', async () => {
+  const nombre = `prueba-${Date.now()}.png`;
+  const ruta = path.join(storageDir, 'imgs', nombre);
+  fs.writeFileSync(ruta, PNG_VALIDO);
+  archivosCreados.push(ruta);
+
+  const res = await request(app).get(`/storage/imgs/${nombre}`);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers['x-content-type-options'], 'nosniff');
+  assert.match(res.headers['content-security-policy'], /sandbox/);
+});
+
+test('T-21: la CSP no permite scripts en línea arbitrarios', async () => {
+  const res = await request(app).get('/home.html');
+  const csp = res.headers['content-security-policy'];
+  const scriptSrc = csp.split(';').find(d => d.trim().startsWith('script-src '));
+  assert.ok(scriptSrc, 'Falta script-src');
+  assert.ok(!scriptSrc.includes("'unsafe-inline'"), 'script-src incluye unsafe-inline');
+  assert.match(csp, /frame-ancestors 'none'/);
+  assert.match(csp, /object-src 'none'/);
+});
+
+test('T-01: el inicio de sesión se bloquea tras 10 intentos fallidos', async () => {
+  const intento = () => request(app)
+    .post('/users/login')
+    .send({ email: 'victima-fuerza-bruta@example.com', password: 'incorrecta' });
+
+  for (let i = 0; i < 10; i++) {
+    const res = await intento();
+    assert.notEqual(res.status, 429, `Se bloqueó demasiado pronto (intento ${i + 1})`);
+  }
+  const res = await intento();
+  assert.equal(res.status, 429);
+});
+
+test('T-02: el servidor no arranca con un JWT_SECRET corto', () => {
+  assert.throws(
+    () => validarConfiguracion({ JWT_SECRET: 'secreto123', MONGO_URI: 'mongodb://localhost/x' }),
+    /al menos 32/
+  );
+  assert.doesNotThrow(() => validarConfiguracion({ JWT_SECRET: 'x'.repeat(32), MONGO_URI: 'mongodb://localhost/x' }));
+});
+
+test('T-04/T-13: la lista de usuarios requiere sesión', async () => {
+  const res = await request(app).get('/users');
+  assert.equal(res.status, 401);
+});
+
+test('T-14: los errores de entrada responden con mensajes genéricos', async () => {
+  const res = await request(app)
+    .post('/users/login')
+    .set('Content-Type', 'application/json')
+    .send('{"email":');
+  assert.equal(res.status, 400);
+  assert.deepEqual(Object.keys(res.body), ['error']);
+  assert.doesNotMatch(JSON.stringify(res.body), /at |SyntaxError|stack/);
+});
+
+test('T-09: IDs inválidos se rechazan con 400 antes de consultar la base', async () => {
+  const res = await request(app).get('/episodes/anime/no-es-un-id');
+  assert.equal(res.status, 400);
 });
