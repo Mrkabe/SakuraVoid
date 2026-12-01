@@ -6,7 +6,7 @@ function toggleForms() {
 }
 
 
-function login() {
+function login(event) {
   event.preventDefault();
   const data = new FormData(event.target);
   const credentials = Object.fromEntries(data.entries());
@@ -80,54 +80,3 @@ async function register(event) {
     alert('Error en la conexión con el servidor');
   }
 }
-
-function deleteAccount() {
-  const user = getCurrentUser();
-  const token = sessionStorage.getItem('token');
-
-  if (!user || !token) return alert("No hay sesión activa");
-
-  const confirmDelete = confirm("¿Estás seguro de que deseas eliminar tu cuenta?");
-  if (!confirmDelete) return;
-
-  fetch(`${local_url}/api/users/${user.id}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${token}`
-    }
-  })
-    .then(res => {
-      if (!res.ok) throw new Error("Error al eliminar la cuenta");
-      alert("Cuenta eliminada exitosamente");
-      logout(); // cerrar sesión automáticamente
-    })
-    .catch(err => {
-      console.error(" Error al eliminar cuenta:", err);
-      alert("No se pudo eliminar la cuenta");
-    });
-}
-
-function updateProfile(updatedData) {
-  const user = getCurrentUser();
-  const token = sessionStorage.getItem('token');
-
-  return fetch(`${local_url}/api/users/${user.id}`, {
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`
-    },
-    body: JSON.stringify(updatedData)
-  })
-    .then(res => res.json())
-    .then(data => {
-      sessionStorage.setItem('user', JSON.stringify(data));
-      alert("Perfil actualizado");
-      return data;
-    })
-    .catch(err => {
-      console.error(" Error al actualizar perfil:", err);
-      alert("No se pudo actualizar el perfil");
-    });
-}
-

@@ -16,9 +16,11 @@ async function renderUserCardPerfil() {
     const mios = animes.filter(a => a.uploadedBy?._id === user.id || a.uploadedBy === user.id);
 
     // HTML del card con botón "Editar"
+    // Revisado (T-05): todos los datos externos de esta plantilla pasan por escapeHtml/urlSegura.
+    // nosemgrep
     userCard.innerHTML = `
-      <h5>${user.name}</h5>
-      <p>@${user.name.replace(/\s+/g, '').toLowerCase()}</p>
+      <h5>${escapeHtml(user.name)}</h5>
+      <p>@${escapeHtml(user.name.replace(/\s+/g, '').toLowerCase())}</p>
       <p><strong>${mios.length}</strong> animes subidos</p>
       <button class="btn btn-sm btn-light mt-2" data-bs-toggle="modal" data-bs-target="#modalEditarPerfil">
         Editar
@@ -39,10 +41,19 @@ async function guardarCambiosPerfil() {
   const name = document.getElementById("editName").value.trim();
   const email = document.getElementById("editEmail").value.trim();
   const password = document.getElementById("editPassword").value;
+  const currentPassword = document.getElementById("editCurrentPassword").value;
   const token = sessionStorage.getItem("token");
+  const usuarioActual = JSON.parse(sessionStorage.getItem("user")) || {};
 
   const body = { name, email };
   if (password) body.password = password;
+
+  // Cambiar el correo o la contraseña exige la contraseña actual (T-20).
+  const cambioSensible = Boolean(password) || email.toLowerCase() !== (usuarioActual.email || "").toLowerCase();
+  if (cambioSensible) {
+    if (!currentPassword) return alert("Escribe tu contraseña actual para cambiar el correo o la contraseña.");
+    body.currentPassword = currentPassword;
+  }
 
   try {
     const res = await fetch(`${local_url}/users/update`, {
@@ -54,9 +65,11 @@ async function guardarCambiosPerfil() {
       body: JSON.stringify(body)
     });
 
-    if (!res.ok) throw new Error("No se pudo actualizar");
-
     const data = await res.json();
+    if (!res.ok) return alert(data.error || "No se pudo actualizar el perfil");
+
+    // Si cambió la contraseña, el servidor invalida los tokens anteriores y entrega uno nuevo.
+    if (data.token) sessionStorage.setItem("token", data.token);
 
     // ✅ Actualizar datos en sessionStorage
     const userActualizado = {
@@ -127,10 +140,13 @@ async function renderUsuariosSeguidos() {
       const handle = "@" + usuario.name.replace(/\s+/g, '').toLowerCase();
       const yaLoSigues = siguiendoIds.includes(usuarioId);
 
+      // Revisado (T-05): todos los datos externos de esta plantilla pasan por escapeHtml/urlSegura.
+
+      // nosemgrep
       card.innerHTML = `
-        <h5>${usuario.name}</h5>
-        <p>${handle}</p>
-        <button class="btn btn-sm btn-light mt-2" data-target-id="${usuarioId}">
+        <h5>${escapeHtml(usuario.name)}</h5>
+        <p>${escapeHtml(handle)}</p>
+        <button class="btn btn-sm btn-light mt-2" data-target-id="${escapeHtml(usuarioId)}">
           ${yaLoSigues ? "Dejar de seguir" : "Seguir"}
         </button>
       `;
@@ -160,7 +176,9 @@ async function renderUsuariosSeguidos() {
 
       // Cargar animes del usuario al hacer clic en la tarjeta
       card.addEventListener("click", async () => {
-        animesContainer.innerHTML = `<p style="color:white">Cargando animes de ${handle}...</p>`;
+        // Revisado (T-05): todos los datos externos de esta plantilla pasan por escapeHtml/urlSegura.
+        // nosemgrep
+        animesContainer.innerHTML = `<p style="color:white">Cargando animes de ${escapeHtml(handle)}...</p>`;
         try {
           const animeRes = await fetch(`${local_url}/animes`, {
             headers: { Authorization: `Bearer ${token}` }

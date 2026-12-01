@@ -140,10 +140,13 @@ function addChapter() {
     <input type="text" class="form-control mb-3" placeholder="Título del capítulo" required>
     <input type="file" class="form-control mb-3" accept="video/mp4,video/webm" required>
     <div class="d-flex justify-content-end gap-2">
-      <button type="button" class="btn btn-success" onclick="createEpisode(this)">Subir</button>
-      <button type="button" class="btn btn-danger" onclick="eliminarCapitulo(this)">Cancelar este capítulo</button>
+      <button type="button" class="btn btn-success btn-subir-capitulo">Subir</button>
+      <button type="button" class="btn btn-danger btn-cancelar-capitulo">Cancelar este capítulo</button>
     </div>
   `;
+
+  nuevo_capitulo.querySelector(".btn-subir-capitulo").addEventListener("click", e => createEpisode(e.currentTarget));
+  nuevo_capitulo.querySelector(".btn-cancelar-capitulo").addEventListener("click", e => eliminarCapitulo(e.currentTarget));
 
   capitulos.appendChild(nuevo_capitulo);
   loadMyAnimes();
