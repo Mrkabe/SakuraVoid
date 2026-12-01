@@ -391,7 +391,19 @@ Cada amenaza se verificará antes y después de corregirla:
 
 Al terminar la fase de correcciones, este documento se actualizará con el riesgo residual de cada amenaza.
 
-## 10. Referencias
+## 10. Actualización después de las pruebas de seguridad
+
+Las [pruebas de la línea base](../03-pruebas-seguridad/informe-pruebas.md) cambiaron el modelo en tres puntos:
+
+| Cambio | Detalle |
+|--------|---------|
+| T-22 sube de **Medio** a **🔴 Crítico** (3 × 3) | Gitleaks encontró usuario y contraseña de MongoDB Atlas y el secreto JWT en el historial público de Git. El escenario de T-22 ya ocurrió. Mitigación urgente: cambiar las credenciales de Atlas y el `JWT_SECRET`, y restringir el acceso de red (M-14 pasa a prioridad 1). |
+| Nueva **T-23 · Contraseñas en texto plano heredadas** (🟠 Alto, 2 × 3) | Antes del commit `c13209f` las contraseñas se guardaban sin hash. Los usuarios creados en esa época probablemente siguen así en la base de datos. Mitigación: identificar las cuentas cuya contraseña no empiece con `scrypt$` y forzar su cambio o eliminarlas. |
+| Nueva **T-24 · Credenciales en la URL** (🟢 Bajo, 1 × 2) | Los formularios de login y registro no tienen `method="post"`. Si el JavaScript falla, el navegador envía la contraseña en la URL. Mitigación: agregar `method="post"`. |
+
+Con estos cambios el modelo queda con **24 amenazas: 4 críticas, 6 altas, 8 medias y 6 bajas**.
+
+## 11. Referencias
 
 1. Shostack, A. *Threat Modeling: Designing for Security*. Wiley, 2014.
 2. *Threat Modeling Manifesto*. https://www.threatmodelingmanifesto.org/

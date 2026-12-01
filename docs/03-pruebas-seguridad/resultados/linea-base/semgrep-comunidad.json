@@ -1,0 +1,703 @@
+{
+  "version": "1.187.0",
+  "hallazgos": [
+    {
+      "regla": "javascript.lang.security.audit.path-traversal.path-join-resolve-traversal",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/controllers/animes_api_controller.js",
+      "linea": 30,
+      "mensaje": "Detected possible user input going into a `path.join` or `path.resolve` function. This could possibly lead to a path traversal vulnerability,  where the attacker can access arbitrary files stored in the file system. Instead, be sure to sanitize or validate user input first.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.path-traversal.path-join-resolve-traversal",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/controllers/animes_api_controller.js",
+      "linea": 31,
+      "mensaje": "Detected possible user input going into a `path.join` or `path.resolve` function. This could possibly lead to a path traversal vulnerability,  where the attacker can access arbitrary files stored in the file system. Instead, be sure to sanitize or validate user input first.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.path-traversal.path-join-resolve-traversal",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/controllers/animes_api_controller.js",
+      "linea": 31,
+      "mensaje": "Detected possible user input going into a `path.join` or `path.resolve` function. This could possibly lead to a path traversal vulnerability,  where the attacker can access arbitrary files stored in the file system. Instead, be sure to sanitize or validate user input first.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.detect-non-literal-fs-filename",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/controllers/animes_api_controller.js",
+      "linea": 35,
+      "mensaje": "Detected that function argument `directory` has entered the fs module. An attacker could potentially control the location of this file, to include going backwards in the directory with '../'. To address this, ensure that user-controlled variables in file paths are validated.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.detect-non-literal-fs-filename",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/controllers/animes_api_controller.js",
+      "linea": 35,
+      "mensaje": "Detected that function argument `fileUrl` has entered the fs module. An attacker could potentially control the location of this file, to include going backwards in the directory with '../'. To address this, ensure that user-controlled variables in file paths are validated.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.detect-non-literal-fs-filename",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/libs/storage.js",
+      "linea": 11,
+      "mensaje": "Detected that function argument `dir` has entered the fs module. An attacker could potentially control the location of this file, to include going backwards in the directory with '../'. To address this, ensure that user-controlled variables in file paths are validated.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.detect-non-literal-fs-filename",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/libs/storage.js",
+      "linea": 11,
+      "mensaje": "Detected that function argument `dir` has entered the fs module. An attacker could potentially control the location of this file, to include going backwards in the directory with '../'. To address this, ensure that user-controlled variables in file paths are validated.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.audit.path-traversal.path-join-resolve-traversal",
+      "severidad": "WARNING",
+      "archivo": "BACKEND/libs/storage.js",
+      "linea": 20,
+      "mensaje": "Detected possible user input going into a `path.join` or `path.resolve` function. This could possibly lead to a path traversal vulnerability,  where the attacker can access arbitrary files stored in the file system. Instead, be sure to sanitize or validate user input first.",
+      "cwe": [
+        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.correctness.useless-assignment",
+      "severidad": "INFO",
+      "archivo": "BACKEND/routes/animes.js",
+      "linea": 4,
+      "mensaje": "`const` is assigned twice; the first assignment is useless",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.correctness.useless-assignment",
+      "severidad": "INFO",
+      "archivo": "BACKEND/routes/episodes.js",
+      "linea": 4,
+      "mensaje": "`const` is assigned twice; the first assignment is useless",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.express.security.audit.express-check-csurf-middleware-usage",
+      "severidad": "INFO",
+      "archivo": "BACKEND/server.js",
+      "linea": 8,
+      "mensaje": "A CSRF middleware was not detected in your express application. Ensure you are either using one such as `csurf` or `csrf` (see rule references) and/or you are properly doing CSRF validation in your routes with a token or cookies.",
+      "cwe": [
+        "CWE-352: Cross-Site Request Forgery (CSRF)"
+      ]
+    },
+    {
+      "regla": "javascript.browser.security.insecure-document-method",
+      "severidad": "ERROR",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 88,
+      "mensaje": "User controlled data in methods like `innerHTML`, `outerHTML` or `document.write` is an anti-pattern that can lead to XSS vulnerabilities",
+      "cwe": [
+        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      ]
+    },
+    {
+      "regla": "javascript.browser.security.insecure-innerhtml",
+      "severidad": "ERROR",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 88,
+      "mensaje": "User controlled data in a `card.innerHTML` is an anti-pattern that can lead to XSS vulnerabilities",
+      "cwe": [
+        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      ]
+    },
+    {
+      "regla": "javascript.browser.security.insecure-document-method",
+      "severidad": "ERROR",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 129,
+      "mensaje": "User controlled data in methods like `innerHTML`, `outerHTML` or `document.write` is an anti-pattern that can lead to XSS vulnerabilities",
+      "cwe": [
+        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      ]
+    },
+    {
+      "regla": "javascript.browser.security.insecure-innerhtml",
+      "severidad": "ERROR",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 129,
+      "mensaje": "User controlled data in a `item.innerHTML` is an anti-pattern that can lead to XSS vulnerabilities",
+      "cwe": [
+        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 224,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-confirm",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 226,
+      "mensaje": "found confirm() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 234,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 238,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 279,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 298,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 302,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 331,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 345,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 349,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 375,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-confirm",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 377,
+      "mensaje": "found confirm() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 386,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_controller.js",
+      "linea": 390,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.browser.security.insecure-document-method",
+      "severidad": "ERROR",
+      "archivo": "FRONTEND/controllers/anime_view_controller.js",
+      "linea": 39,
+      "mensaje": "User controlled data in methods like `innerHTML`, `outerHTML` or `document.write` is an anti-pattern that can lead to XSS vulnerabilities",
+      "cwe": [
+        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      ]
+    },
+    {
+      "regla": "javascript.browser.security.insecure-innerhtml",
+      "severidad": "ERROR",
+      "archivo": "FRONTEND/controllers/anime_view_controller.js",
+      "linea": 39,
+      "mensaje": "User controlled data in a `container.innerHTML` is an anti-pattern that can lead to XSS vulnerabilities",
+      "cwe": [
+        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.html-in-template-string",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/anime_view_controller.js",
+      "linea": 39,
+      "mensaje": "This template literal looks like HTML and has interpolated variables. These variables are not HTML-encoded by default. If the variables contain HTML tags, these may be interpreted by the browser, resulting in cross-site scripting (XSS).",
+      "cwe": [
+        "CWE-116: Improper Encoding or Escaping of Output"
+      ]
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/auth_controller.js",
+      "linea": 23,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/auth_controller.js",
+      "linea": 61,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/auth_controller.js",
+      "linea": 73,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/auth_controller.js",
+      "linea": 76,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/auth_controller.js",
+      "linea": 80,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/auth_controller.js",
+      "linea": 88,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-confirm",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/auth_controller.js",
+      "linea": 90,
+      "mensaje": "found confirm() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/auth_controller.js",
+      "linea": 101,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/auth_controller.js",
+      "linea": 106,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/auth_controller.js",
+      "linea": 125,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/auth_controller.js",
+      "linea": 130,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/env.js",
+      "linea": 11,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.browser.security.insecure-document-method",
+      "severidad": "ERROR",
+      "archivo": "FRONTEND/controllers/search_controller.js",
+      "linea": 41,
+      "mensaje": "User controlled data in methods like `innerHTML`, `outerHTML` or `document.write` is an anti-pattern that can lead to XSS vulnerabilities",
+      "cwe": [
+        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      ]
+    },
+    {
+      "regla": "javascript.browser.security.insecure-innerhtml",
+      "severidad": "ERROR",
+      "archivo": "FRONTEND/controllers/search_controller.js",
+      "linea": 41,
+      "mensaje": "User controlled data in a `item.innerHTML` is an anti-pattern that can lead to XSS vulnerabilities",
+      "cwe": [
+        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.html-in-template-string",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/search_controller.js",
+      "linea": 41,
+      "mensaje": "This template literal looks like HTML and has interpolated variables. These variables are not HTML-encoded by default. If the variables contain HTML tags, these may be interpreted by the browser, resulting in cross-site scripting (XSS).",
+      "cwe": [
+        "CWE-116: Improper Encoding or Escaping of Output"
+      ]
+    },
+    {
+      "regla": "javascript.browser.security.insecure-document-method",
+      "severidad": "ERROR",
+      "archivo": "FRONTEND/controllers/search_controller.js",
+      "linea": 51,
+      "mensaje": "User controlled data in methods like `innerHTML`, `outerHTML` or `document.write` is an anti-pattern that can lead to XSS vulnerabilities",
+      "cwe": [
+        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      ]
+    },
+    {
+      "regla": "javascript.browser.security.insecure-innerhtml",
+      "severidad": "ERROR",
+      "archivo": "FRONTEND/controllers/search_controller.js",
+      "linea": 51,
+      "mensaje": "User controlled data in a `item.innerHTML` is an anti-pattern that can lead to XSS vulnerabilities",
+      "cwe": [
+        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.html-in-template-string",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/search_controller.js",
+      "linea": 51,
+      "mensaje": "This template literal looks like HTML and has interpolated variables. These variables are not HTML-encoded by default. If the variables contain HTML tags, these may be interpreted by the browser, resulting in cross-site scripting (XSS).",
+      "cwe": [
+        "CWE-116: Improper Encoding or Escaping of Output"
+      ]
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/upload_controller.js",
+      "linea": 19,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/upload_controller.js",
+      "linea": 21,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/upload_controller.js",
+      "linea": 43,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/upload_controller.js",
+      "linea": 47,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/upload_controller.js",
+      "linea": 63,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/upload_controller.js",
+      "linea": 88,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/upload_controller.js",
+      "linea": 92,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.browser.security.insecure-document-method",
+      "severidad": "ERROR",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 19,
+      "mensaje": "User controlled data in methods like `innerHTML`, `outerHTML` or `document.write` is an anti-pattern that can lead to XSS vulnerabilities",
+      "cwe": [
+        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      ]
+    },
+    {
+      "regla": "javascript.browser.security.insecure-innerhtml",
+      "severidad": "ERROR",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 19,
+      "mensaje": "User controlled data in a `userCard.innerHTML` is an anti-pattern that can lead to XSS vulnerabilities",
+      "cwe": [
+        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.html-in-template-string",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 19,
+      "mensaje": "This template literal looks like HTML and has interpolated variables. These variables are not HTML-encoded by default. If the variables contain HTML tags, these may be interpreted by the browser, resulting in cross-site scripting (XSS).",
+      "cwe": [
+        "CWE-116: Improper Encoding or Escaping of Output"
+      ]
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 69,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 74,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-confirm",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 80,
+      "mensaje": "found confirm() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 92,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 97,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "javascript.browser.security.insecure-document-method",
+      "severidad": "ERROR",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 130,
+      "mensaje": "User controlled data in methods like `innerHTML`, `outerHTML` or `document.write` is an anti-pattern that can lead to XSS vulnerabilities",
+      "cwe": [
+        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      ]
+    },
+    {
+      "regla": "javascript.browser.security.insecure-innerhtml",
+      "severidad": "ERROR",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 130,
+      "mensaje": "User controlled data in a `card.innerHTML` is an anti-pattern that can lead to XSS vulnerabilities",
+      "cwe": [
+        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      ]
+    },
+    {
+      "regla": "javascript.browser.security.insecure-document-method",
+      "severidad": "ERROR",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 163,
+      "mensaje": "User controlled data in methods like `innerHTML`, `outerHTML` or `document.write` is an anti-pattern that can lead to XSS vulnerabilities",
+      "cwe": [
+        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      ]
+    },
+    {
+      "regla": "javascript.browser.security.insecure-innerhtml",
+      "severidad": "ERROR",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 163,
+      "mensaje": "User controlled data in a `animesContainer.innerHTML` is an anti-pattern that can lead to XSS vulnerabilities",
+      "cwe": [
+        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      ]
+    },
+    {
+      "regla": "javascript.lang.security.html-in-template-string",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 163,
+      "mensaje": "This template literal looks like HTML and has interpolated variables. These variables are not HTML-encoded by default. If the variables contain HTML tags, these may be interpreted by the browser, resulting in cross-site scripting (XSS).",
+      "cwe": [
+        "CWE-116: Improper Encoding or Escaping of Output"
+      ]
+    },
+    {
+      "regla": "javascript.lang.best-practice.javascript-alert",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/controllers/user_controller.js",
+      "linea": 278,
+      "mensaje": "found alert() call; should this be in production code?",
+      "cwe": null
+    },
+    {
+      "regla": "html.security.audit.missing-integrity",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/views/anime.html",
+      "linea": 19,
+      "mensaje": "This tag is missing an 'integrity' subresource integrity attribute. The 'integrity' attribute allows for the browser to verify that externally hosted files (for example from a CDN) are delivered without unexpected manipulation. Without this attribute, if an attacker can modify the externally hosted resource, this could lead to XSS and other types of attacks. To prevent this, include the base64-encoded cryptographic hash of the resource (file) you’re telling the browser to fetch in the 'integrity' attribute for all externally hosted files.",
+      "cwe": [
+        "CWE-353: Missing Support for Integrity Check"
+      ]
+    },
+    {
+      "regla": "html.security.audit.missing-integrity",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/views/favoritos.html",
+      "linea": 8,
+      "mensaje": "This tag is missing an 'integrity' subresource integrity attribute. The 'integrity' attribute allows for the browser to verify that externally hosted files (for example from a CDN) are delivered without unexpected manipulation. Without this attribute, if an attacker can modify the externally hosted resource, this could lead to XSS and other types of attacks. To prevent this, include the base64-encoded cryptographic hash of the resource (file) you’re telling the browser to fetch in the 'integrity' attribute for all externally hosted files.",
+      "cwe": [
+        "CWE-353: Missing Support for Integrity Check"
+      ]
+    },
+    {
+      "regla": "html.security.audit.missing-integrity",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/views/favoritos.html",
+      "linea": 9,
+      "mensaje": "This tag is missing an 'integrity' subresource integrity attribute. The 'integrity' attribute allows for the browser to verify that externally hosted files (for example from a CDN) are delivered without unexpected manipulation. Without this attribute, if an attacker can modify the externally hosted resource, this could lead to XSS and other types of attacks. To prevent this, include the base64-encoded cryptographic hash of the resource (file) you’re telling the browser to fetch in the 'integrity' attribute for all externally hosted files.",
+      "cwe": [
+        "CWE-353: Missing Support for Integrity Check"
+      ]
+    },
+    {
+      "regla": "html.security.audit.missing-integrity",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/views/favoritos.html",
+      "linea": 206,
+      "mensaje": "This tag is missing an 'integrity' subresource integrity attribute. The 'integrity' attribute allows for the browser to verify that externally hosted files (for example from a CDN) are delivered without unexpected manipulation. Without this attribute, if an attacker can modify the externally hosted resource, this could lead to XSS and other types of attacks. To prevent this, include the base64-encoded cryptographic hash of the resource (file) you’re telling the browser to fetch in the 'integrity' attribute for all externally hosted files.",
+      "cwe": [
+        "CWE-353: Missing Support for Integrity Check"
+      ]
+    },
+    {
+      "regla": "html.security.audit.missing-integrity",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/views/home.html",
+      "linea": 19,
+      "mensaje": "This tag is missing an 'integrity' subresource integrity attribute. The 'integrity' attribute allows for the browser to verify that externally hosted files (for example from a CDN) are delivered without unexpected manipulation. Without this attribute, if an attacker can modify the externally hosted resource, this could lead to XSS and other types of attacks. To prevent this, include the base64-encoded cryptographic hash of the resource (file) you’re telling the browser to fetch in the 'integrity' attribute for all externally hosted files.",
+      "cwe": [
+        "CWE-353: Missing Support for Integrity Check"
+      ]
+    },
+    {
+      "regla": "html.security.audit.missing-integrity",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/views/perfil.html",
+      "linea": 19,
+      "mensaje": "This tag is missing an 'integrity' subresource integrity attribute. The 'integrity' attribute allows for the browser to verify that externally hosted files (for example from a CDN) are delivered without unexpected manipulation. Without this attribute, if an attacker can modify the externally hosted resource, this could lead to XSS and other types of attacks. To prevent this, include the base64-encoded cryptographic hash of the resource (file) you’re telling the browser to fetch in the 'integrity' attribute for all externally hosted files.",
+      "cwe": [
+        "CWE-353: Missing Support for Integrity Check"
+      ]
+    },
+    {
+      "regla": "html.security.audit.missing-integrity",
+      "severidad": "WARNING",
+      "archivo": "FRONTEND/views/upload.html",
+      "linea": 18,
+      "mensaje": "This tag is missing an 'integrity' subresource integrity attribute. The 'integrity' attribute allows for the browser to verify that externally hosted files (for example from a CDN) are delivered without unexpected manipulation. Without this attribute, if an attacker can modify the externally hosted resource, this could lead to XSS and other types of attacks. To prevent this, include the base64-encoded cryptographic hash of the resource (file) you’re telling the browser to fetch in the 'integrity' attribute for all externally hosted files.",
+      "cwe": [
+        "CWE-353: Missing Support for Integrity Check"
+      ]
+    }
+  ]
+}
