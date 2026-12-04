@@ -7,11 +7,7 @@ Plataforma web de streaming de anime donde cada usuario puede registrarse, subir
 
 Proyecto final del curso, enfocado en desarrollo seguro: requerimientos, modelado de amenazas, pruebas de seguridad (SAST/DAST/SCA), corrección de vulnerabilidades y seguridad en el pipeline de CI/CD.
 
-## Equipo
 
-- Robert Patrick Wall García
-- Lilia A. Padilla Hernández
-- Alejandro Ruiz Aceves
 
 ## Tecnologías
 
