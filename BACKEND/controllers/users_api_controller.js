@@ -70,6 +70,11 @@ exports.registerUser = async (req, res) => {
 // ---------------------------------------------------------------------------
 exports.getAllUsers = async (req, res) => {
   const q = esCadena(req.query.q) ? req.query.q.trim().slice(0, MAX_BUSQUEDA) : '';
+  // Caracteres de control (como el byte nulo) no son válidos en un nombre y
+  // MongoDB los rechaza en expresiones regulares (hallazgo del DAST en CI).
+  if (/[\u0000-\u001f\u007f]/.test(q)) {
+    return res.status(400).json({ error: 'La búsqueda contiene caracteres no válidos' });
+  }
   // La búsqueda se escapa y se limita a 50 caracteres, así que no admite expresiones regulares del usuario.
   // nosemgrep
   const filtro = q ? { name: new RegExp(escaparRegex(q), 'i') } : {};

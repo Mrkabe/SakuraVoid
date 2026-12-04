@@ -23,7 +23,15 @@ secretGroup = 1
 keywords = ["secret"]
 [rules.allowlist]
 paths = ['''\.env\.example$''']
+# Valores generados en tiempo de ejecución, como "$(openssl rand -hex 32)".
+regexes = ['''^\$\(''', '''^\$\{''']
 
 [allowlist]
 description = "Valores de ejemplo que no son secretos reales"
-regexes = ['''CambiaEstaContrasena123''', '''PEGA_AQUI_[A-Z_]+''']
+regexes = [
+  '''CambiaEstaContrasena123''',
+  '''PEGA_AQUI_[A-Z_]+''',
+  # Contraseñas ficticias de las pruebas automatizadas
+  '''NuevaContrasena-\d+''',
+  '''Contrasena-\$\{alias\}-\d+''',
+]

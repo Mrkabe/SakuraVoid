@@ -203,7 +203,9 @@ Las pruebas también confirmaron que varios controles ya están bien implementad
 - **La araña de ZAP no descubre la API.** Las rutas de la API se llaman desde JavaScript con `fetch`, así que ZAP no las encuentra solo navegando.
 - **H-03 y H-07** están confirmados en el código, pero falta verlos ocurrir con datos reales.
 
-Para cubrir estos huecos, el pipeline de la fase 6 levantará la aplicación con un **contenedor de MongoDB** y ejecutará un DAST completo con un usuario autenticado y las rutas de la API. Esos resultados se agregarán a esta carpeta.
+Para cubrir estos huecos, el pipeline de la fase 6 levanta la aplicación con un **contenedor de MongoDB** y ejecuta un DAST completo con un usuario autenticado y las rutas de la API.
+
+> **Actualización (fase 6):** el DAST con base de datos ya corre en cada push. En su primera ejecución encontró 5 errores 500 que se corrigieron; las pruebas de integración confirmaron los controles de T-08, T-13, T-16 y T-20. Ver [Seguridad en el pipeline](../05-pipeline/pipeline.md#5-ejecuciones-y-resultados).
 
 ## 8. Recomendaciones
 

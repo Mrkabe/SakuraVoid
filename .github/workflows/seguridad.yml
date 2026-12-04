@@ -1,0 +1,370 @@
+# Pipeline de seguridad de SakuraVoid.
+#
+# Corre en cada push (a cualquier rama), cada lunes (para detectar
+# vulnerabilidades nuevas en dependencias que no cambiaron) y a mano.
+# Los resultados de cada push aparecen como checks en el pull request.
+#
+# Etapas:
+#   1. pruebas    Pruebas unitarias, de seguridad y de integración con MongoDB.
+#   2. sast       Semgrep: reglas de la comunidad + reglas propias.
+#   3. sca        npm audit: dependencias con vulnerabilidades conocidas.
+#   4. secretos   Gitleaks: secretos en los commits nuevos.
+#   5. dast       OWASP ZAP contra la app en ejecución (páginas + API autenticada).
+#   6. resultado  Compuerta final: falla si alguna etapa falló.
+#
+# CodeQL corre en su propio workflow (codeql.yml).
+
+name: Seguridad CI
+
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 13 * * 1" # lunes 07:37 hora de Ciudad de México
+
+# Permisos mínimos por defecto; cada job pide solo lo que necesita.
+permissions:
+  contents: read
+
+concurrency:
+  group: seguridad-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+
+# bash con -eo pipefail: si falla un comando dentro de una tubería, falla el paso.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # ---------------------------------------------------------------------------
+  pruebas:
+    name: Pruebas (unitarias + integración)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mongo:
+        image: mongo:7.0
+        ports: ["27017:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: BACKEND
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: BACKEND/package-lock.json
+
+      - name: Instalar dependencias (exactas del lockfile)
+        run: npm ci --no-audit --no-fund
+
+      - name: Ejecutar pruebas
+        env:
+          MONGO_URI_PRUEBAS: mongodb://localhost:27017/sakuravoid_pruebas
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee resultado-pruebas.txt
+          {
+            echo "### Pruebas automatizadas"
+            echo '```'
+            grep -E '^# (tests|pass|fail|skipped)' resultado-pruebas.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar resultados
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pruebas
+          path: BACKEND/resultado-pruebas.txt
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  sast:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write # subir el SARIF a la pestaña Security
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar Semgrep (versión fija)
+        run: pip install --quiet "semgrep==1.187.0"
+
+      - name: Analizar código
+        run: |
+          semgrep scan \
+            --metrics=off --disable-version-check \
+            --config p/javascript --config p/nodejs --config p/owasp-top-ten --config p/secrets \
+            --config .semgrep/reglas-sakuravoid.yml \
+            --exclude node_modules --exclude FRONTEND/assets/vendor --exclude BACKEND/tests \
+            --json --output semgrep.json \
+            --sarif-output=semgrep.sarif \
+            BACKEND FRONTEND
+
+      - name: Compuerta de calidad
+        run: |
+          set -o pipefail
+          python3 .github/scripts/evaluar_semgrep.py semgrep.json | tee semgrep-resumen.txt
+          { echo "### SAST (Semgrep)"; echo '```'; cat semgrep-resumen.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar en GitHub Code Scanning
+        if: always() && hashFiles('semgrep.sarif') != ''
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+        continue-on-error: true
+
+      - name: Guardar resultados
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: semgrep
+          path: |
+            semgrep.json
+            semgrep.sarif
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  sca:
+    name: SCA (npm audit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: BACKEND
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Reporte completo
+        run: npm audit --json > npm-audit.json || true
+
+      - name: Paquetes obsoletos con avisos de seguridad
+        run: |
+          npm ci --no-audit --no-fund --ignore-scripts 2>&1 | tee npm-ci.log
+          if grep -iE "npm warn deprecated .*(vulnerab|security)" npm-ci.log; then
+            echo "::error::Hay dependencias obsoletas por motivos de seguridad"
+            exit 1
+          fi
+
+      - name: Compuerta de calidad (alta o crítica en producción bloquea)
+        run: |
+          {
+            echo "### SCA (npm audit)"
+            echo '```'
+            npm audit --omit=dev || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          npm audit --omit=dev --audit-level=high
+
+      - name: Guardar resultados
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-audit
+          path: BACKEND/npm-audit.json
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  secretos:
+    name: Secretos (Gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.21.2"
+      GITLEAKS_SHA256: "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Instalar Gitleaks (verificando su checksum)
+        run: |
+          curl -sSfL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum --check
+          tar -xzf gitleaks.tar.gz gitleaks
+
+      - name: Buscar secretos
+        env:
+          EVENTO: ${{ github.event_name }}
+          ANTES: ${{ github.event.before }}
+          RAMA: ${{ github.ref_name }}
+        run: |
+          # El historial antiguo tiene credenciales ya reportadas (H-01); se
+          # analizan solo los commits nuevos para que el pipeline bloquee
+          # secretos NUEVOS. El código actual completo se analiza siempre.
+          if [ "$EVENTO" = "push" ] && [ -n "$ANTES" ] && [ "$ANTES" != "0000000000000000000000000000000000000000" ] \
+             && git cat-file -e "${ANTES}^{commit}" 2>/dev/null; then
+            RANGO="${ANTES}..HEAD"
+          elif [ "$RAMA" != "main" ]; then
+            RANGO="origin/main..HEAD"
+          else
+            RANGO="HEAD~1..HEAD"
+          fi
+          echo "Commits analizados: $RANGO"
+
+          ./gitleaks git --config .gitleaks.toml --log-opts="$RANGO" --redact \
+            --report-format json --report-path gitleaks-commits.json --exit-code 1 .
+          ./gitleaks dir --config .gitleaks.toml --redact \
+            --report-format json --report-path gitleaks-codigo.json --exit-code 1 BACKEND FRONTEND docs README.md
+
+          { echo "### Secretos (Gitleaks)"; echo "Sin secretos en \`$RANGO\` ni en el código actual."; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar resultados
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gitleaks
+          path: gitleaks-*.json
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  dast:
+    name: DAST (OWASP ZAP)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      mongo:
+        image: mongo:7.0
+        ports: ["27017:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:2.16.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: BACKEND/package-lock.json
+
+      - name: Instalar dependencias
+        working-directory: BACKEND
+        run: npm ci --no-audit --no-fund
+
+      - name: Descargar imagen de ZAP
+        run: docker pull "$ZAP_IMAGE"
+
+      - name: Iniciar SakuraVoid
+        working-directory: BACKEND
+        run: |
+          # Secreto aleatorio por ejecución; nunca se guarda.
+          JWT_SECRET="$(openssl rand -hex 32)"
+          echo "::add-mask::$JWT_SECRET"
+          export JWT_SECRET
+          export MONGO_URI="mongodb://localhost:27017/sakuravoid_dast"
+          # Límites altos para que el escáner no reciba 429 en todas sus peticiones.
+          export RATE_LIMIT_GENERAL=1000000 RATE_LIMIT_LOGIN=1000000 RATE_LIMIT_REGISTRO=1000000 RATE_LIMIT_SUBIDAS=1000000
+          nohup node server.js > ../servidor.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3000/login.html > /dev/null && echo "Servidor listo" && exit 0
+            sleep 1
+          done
+          cat ../servidor.log
+          exit 1
+
+      - name: Crear datos de prueba (usuario, anime y episodio)
+        run: node .github/scripts/preparar_dast.js
+
+      - name: Preparar especificación OpenAPI para ZAP
+        run: |
+          python3 -c "import yaml" 2>/dev/null || pip install --quiet pyyaml
+          mkdir -p zap && chmod 777 zap
+          python3 .github/scripts/preparar_openapi_dast.py docs/api/openapi.yaml zap/openapi-escaneo.json
+
+      - name: ZAP baseline (páginas, análisis pasivo)
+        run: |
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" "$ZAP_IMAGE" \
+            zap-baseline.py -t http://localhost:3000 \
+              -J paginas.json -r paginas.html -w paginas.md -I
+
+      - name: ZAP API scan (API autenticada, análisis activo)
+        run: |
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" \
+            -e ZAP_AUTH_HEADER=Authorization \
+            -e ZAP_AUTH_HEADER_VALUE="Bearer ${DAST_TOKEN}" \
+            -e ZAP_AUTH_HEADER_SITE=localhost \
+            "$ZAP_IMAGE" \
+            zap-api-scan.py -t /zap/wrk/openapi-escaneo.json -f openapi -O http://localhost:3000 \
+              -J api.json -r api.html -w api.md -I
+
+      - name: Compuerta de calidad
+        run: |
+          set -o pipefail
+          python3 .github/scripts/evaluar_zap.py zap/paginas.json zap/api.json | tee zap/resumen.txt
+          { echo "### DAST (OWASP ZAP)"; echo '```'; cat zap/resumen.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Errores del servidor durante el escaneo
+        if: always()
+        run: |
+          # Un error 500 durante el escaneo indica una entrada que el código no maneja bien.
+          echo "Errores registrados: $(grep -c '"nivel":"error"' servidor.log || true)"
+          grep '"nivel":"error"' servidor.log | cut -c1-500 | sort | uniq -c | sort -rn | head -20 || true
+          cp servidor.log zap/servidor.log || true
+
+      - name: Guardar reportes
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zap
+          path: |
+            zap/*.html
+            zap/*.json
+            zap/*.md
+            zap/*.txt
+            zap/servidor.log
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  resultado:
+    name: Resultado de seguridad
+    runs-on: ubuntu-24.04
+    if: always()
+    needs: [pruebas, sast, sca, secretos, dast]
+    steps:
+      - name: Verificar que todas las etapas pasaron
+        env:
+          RESULTADOS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTADOS" | python3 -c '
+          import json, sys
+          etapas = json.load(sys.stdin)
+          print("### Resultado de seguridad")
+          fallos = []
+          for nombre, datos in etapas.items():
+              estado = datos["result"]
+              print(f"- {nombre}: {estado}")
+              if estado != "success":
+                  fallos.append(nombre)
+          if fallos:
+              print(f"::error::Etapas con problemas: {fallos}")
+              sys.exit(1)
+          ' | tee -a "$GITHUB_STEP_SUMMARY"
