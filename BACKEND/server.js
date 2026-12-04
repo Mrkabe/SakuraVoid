@@ -1,6 +1,8 @@
+require('dotenv').config({ path: require('path').resolve(__dirname, '.env') });
+
 const express = require('express');
 const path = require('path');
-const connectToMongo = require('./database/conection');
+const connectToMongo = require('./database/connection');
 const routerApi = require('./routes/api');
 
 const app = express();

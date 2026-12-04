@@ -1,0 +1,96 @@
+### Pruebas manuales de la API de SakuraVoid
+### Requiere la extensión "REST Client" de VS Code (o similar).
+### 1) Ejecuta "Iniciar sesión" y copia el token de la respuesta en @token.
+### 2) Nunca subas tokens, contraseñas reales ni IDs de producción a este archivo.
+
+@baseUrl = http://localhost:3000
+@token = PEGA_AQUI_EL_TOKEN
+@animeId = PEGA_AQUI_UN_ID_DE_ANIME
+@targetUserId = PEGA_AQUI_UN_ID_DE_USUARIO
+
+### Crear un usuario
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "name": "Usuario Prueba",
+  "email": "prueba@example.com",
+  "password": "CambiaEstaContrasena123"
+}
+
+### Iniciar sesión
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{
+  "email": "prueba@example.com",
+  "password": "CambiaEstaContrasena123"
+}
+
+### Listar animes
+GET {{baseUrl}}/animes
+
+### Obtener un anime por ID
+GET {{baseUrl}}/animes/{{animeId}}
+
+### Crear anime con imagen
+POST {{baseUrl}}/animes
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=FormBoundary
+
+--FormBoundary
+Content-Disposition: form-data; name="title"
+
+Anime de prueba
+--FormBoundary
+Content-Disposition: form-data; name="description"
+
+Descripción de prueba
+--FormBoundary
+Content-Disposition: form-data; name="file"; filename="portada.png"
+Content-Type: image/png
+
+< ./ruta/a/portada.png
+--FormBoundary--
+
+### Subir episodio con video
+POST {{baseUrl}}/episodes
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=FormBoundary
+
+--FormBoundary
+Content-Disposition: form-data; name="title"
+
+Capítulo 1: El inicio
+--FormBoundary
+Content-Disposition: form-data; name="number"
+
+1
+--FormBoundary
+Content-Disposition: form-data; name="anime"
+
+{{animeId}}
+--FormBoundary
+Content-Disposition: form-data; name="file"; filename="episodio1.mp4"
+Content-Type: video/mp4
+
+< ./ruta/a/episodio1.mp4
+--FormBoundary--
+
+### Agregar o quitar favorito
+PATCH {{baseUrl}}/users/favoritos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "animeId": "{{animeId}}"
+}
+
+### Seguir o dejar de seguir a un usuario
+PATCH {{baseUrl}}/users/follow
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "targetUserId": "{{targetUserId}}"
+}
