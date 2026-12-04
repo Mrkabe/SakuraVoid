@@ -24,10 +24,11 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       // 🔍 Consultar usuarios
-      const userRes = await fetch(`${local_url}/users`, {
+      const userRes = await fetch(`${local_url}/users?q=${encodeURIComponent(query)}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      const usuarios = await userRes.json();
+      // Sin sesión la API no devuelve usuarios; en ese caso solo se buscan animes.
+      const usuarios = userRes.ok ? await userRes.json() : [];
       const filtradosUsuarios = usuarios.filter(u =>
         u.name.toLowerCase().includes(query.toLowerCase())
       );
@@ -38,9 +39,11 @@ document.addEventListener("DOMContentLoaded", () => {
       filtradosAnimes.forEach(anime => {
         const item = document.createElement("div");
         item.className = "d-flex align-items-center p-2 border-bottom";
+        // Revisado (T-05): todos los datos externos de esta plantilla pasan por escapeHtml/urlSegura.
+        // nosemgrep
         item.innerHTML = `
-          <img src="${anime.imgUrl}" style="width: 40px; height: 40px; object-fit: cover; margin-right: 10px; border-radius: 4px;">
-          <a href="anime.html?id=${anime._id}" class="text-white text-decoration-none">${anime.title}</a>
+          <img src="${escapeHtml(urlSegura(anime.imgUrl, '../assets/img/logo_b.png'))}" alt="" style="width: 40px; height: 40px; object-fit: cover; margin-right: 10px; border-radius: 4px;">
+          <a href="anime.html?id=${encodeURIComponent(anime._id)}" class="text-white text-decoration-none">${escapeHtml(anime.title)}</a>
         `;
         results.appendChild(item);
       });
@@ -48,9 +51,11 @@ document.addEventListener("DOMContentLoaded", () => {
       filtradosUsuarios.forEach(user => {
         const item = document.createElement("div");
         item.className = "d-flex align-items-center p-2 border-bottom";
+        // Revisado (T-05): todos los datos externos de esta plantilla pasan por escapeHtml/urlSegura.
+        // nosemgrep
         item.innerHTML = `
           <i class="fas fa-user" style="margin-right: 10px;"></i>
-          <a href="perfil.html?id=${user._id}" class="text-white text-decoration-none">${user.name}</a>
+          <a href="perfil.html?id=${encodeURIComponent(user._id)}" class="text-white text-decoration-none">${escapeHtml(user.name)}</a>
         `;
         results.appendChild(item);
       });

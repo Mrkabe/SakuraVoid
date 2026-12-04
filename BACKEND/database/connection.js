@@ -7,8 +7,7 @@ function connectToMongo() {
   }
 
   return mongoose.connect(uri, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true
+    serverSelectionTimeoutMS: 10000
   });
 }
 

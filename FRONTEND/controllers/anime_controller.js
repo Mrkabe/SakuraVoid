@@ -65,18 +65,18 @@ function renderAnimeCard(anime, container) {
   const isOwner = user && (anime.uploadedBy?._id === user.id || anime.uploadedBy === user.id);
 
   const modificarBtn = isPerfil && isOwner ? `
-    <button class="btn btn-primary btn-sm" style="margin-left: 10px; font-size: 12px; background: linear-gradient(to right, #007bff, #ff69b4);"
-      data-bs-toggle="modal" data-bs-target="#modalModificarAnime" onclick="setSelectedAnimeId('${anime._id}')">
+    <button class="btn btn-primary btn-sm btn-modificar-anime" style="margin-left: 10px; font-size: 12px; background: linear-gradient(to right, #007bff, #ff69b4);"
+      data-bs-toggle="modal" data-bs-target="#modalModificarAnime">
       <i class="fas fa-pen"></i> Modificar
     </button>
   ` : '';
 
   const verBtnYAutor = `
-    <a href="perfil.html?id=${anime.uploadedBy?._id || anime.uploadedBy}" style="background-color: #7F00B2; color: white; font-size: 12px;">
-      by ${anime.uploadedBy?.name || 'Anon'}
+    <a href="perfil.html?id=${encodeURIComponent(anime.uploadedBy?._id || anime.uploadedBy || '')}" style="background-color: #7F00B2; color: white; font-size: 12px;">
+      by ${escapeHtml(anime.uploadedBy?.name || 'Anon')}
     </a>
 
-    <a href="anime.html?id=${anime._id}" title="Ver Anime">
+    <a href="anime.html?id=${encodeURIComponent(anime._id)}" title="Ver Anime">
       <button style="margin-left: 10px; font-size: 12px; background: linear-gradient(to right, #007bff, #ff69b4); color: white; border: none; border-radius: 4px;">
         <strong>Ver</strong>
       </button>
@@ -85,13 +85,15 @@ function renderAnimeCard(anime, container) {
 
 
   card.style = "width: 200px; height: 400px; display: flex; flex-direction: column; color: white; background-color: #251479; position: relative;";
+ // Revisado (T-05): todos los datos externos de esta plantilla pasan por escapeHtml/urlSegura.
+ // nosemgrep
  card.innerHTML = `
-  <i class="fa-heart favorite-icon ${favoriteIds.includes(anime._id) ? 'fa-solid' : 'fa-regular'}" data-id="${anime._id}" title="Favorito"
+  <i class="fa-heart favorite-icon ${favoriteIds.includes(anime._id) ? 'fa-solid' : 'fa-regular'}" data-id="${escapeHtml(anime._id)}" title="Favorito"
     style="position: absolute; top: 10px; right: 10px; color: white; font-size: 20px; cursor: pointer;"></i>
-  <img class="card-img-top" src="${anime.imgUrl || 'https://via.placeholder.com/200x150?text=Sin+imagen'}" alt="${anime.title}" style="height: 60%; object-fit: cover;">
+  <img class="card-img-top" src="${escapeHtml(urlSegura(anime.imgUrl, '../assets/img/logo_b.png'))}" alt="${escapeHtml(anime.title)}" style="height: 60%; object-fit: cover;">
   <div class="card-body" style="display: flex; flex-direction: column; height: 40%; overflow: hidden; padding: 10px;">
-    <h4 class="card-title" style="font-size: 14px;">${anime.title}</h4>
-    <p class="card-text truncate-description">${anime.description || ''}</p>
+    <h4 class="card-title" style="font-size: 14px;">${escapeHtml(anime.title)}</h4>
+    <p class="card-text truncate-description">${escapeHtml(anime.description || '')}</p>
 
     <div class="card-actions mt-auto">
       ${verBtnYAutor}
@@ -102,6 +104,9 @@ function renderAnimeCard(anime, container) {
 
 
   container.appendChild(card);
+
+  const btnModificar = card.querySelector(".btn-modificar-anime");
+  if (btnModificar) btnModificar.addEventListener("click", () => setSelectedAnimeId(anime._id));
 
   const icon = card.querySelector(".favorite-icon");
   icon.addEventListener("click", async () => {
@@ -126,14 +131,16 @@ function renderCarrusel(animes) {
   recientes.forEach((anime, index) => {
     const item = document.createElement("div");
     item.className = `carousel-item ${index === 0 ? 'active' : ''}`;
+    // Revisado (T-05): todos los datos externos de esta plantilla pasan por escapeHtml/urlSegura.
+    // nosemgrep
     item.innerHTML = `
       <div style="display: flex; height: 250px;">
-        <img src="${anime.imgUrl}" alt="${anime.title}" style="width: 65%; object-fit: cover;">
+        <img src="${escapeHtml(urlSegura(anime.imgUrl, '../assets/img/logo_b.png'))}" alt="${escapeHtml(anime.title)}" style="width: 65%; object-fit: cover;">
         <div style="width: 35%; color: white; padding: 10px; margin-top: 30px;">
-          <h5>${anime.title}</h5>
-          <p class="card-text truncate-description">${anime.description || ''}</p>
-          <p style="font-size: 12px;"><em>by: <strong>${anime.uploadedBy?.name || '@anon'}</strong></em></p>
-          <a href="anime.html?id=${anime._id}" title="MiAnime">
+          <h5>${escapeHtml(anime.title)}</h5>
+          <p class="card-text truncate-description">${escapeHtml(anime.description || '')}</p>
+          <p style="font-size: 12px;"><em>by: <strong>${escapeHtml(anime.uploadedBy?.name || '@anon')}</strong></em></p>
+          <a href="anime.html?id=${encodeURIComponent(anime._id)}" title="MiAnime">
             <button style="padding: 6px 12px; font-size: 12px; background: linear-gradient(to right, #007bff, #ff69b4); color: white; border: none; border-radius: 4px;"><strong>Empezar anime</strong></button>
           </a>
         </div>

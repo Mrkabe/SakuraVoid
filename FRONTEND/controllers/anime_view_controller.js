@@ -36,15 +36,23 @@ async function loadAnime() {
 function renderAnimeDetails(anime, container) {
   if (!container) return;
 
+  // Revisado (T-05): todos los datos externos de esta plantilla pasan por escapeHtml/urlSegura.
+
+  // nosemgrep
   container.innerHTML = `
-    <img class="card-img-top" src="${anime.imgUrl}" alt="${anime.title}" style="height: 60%; object-fit: cover;">
+    <img class="card-img-top" src="${escapeHtml(urlSegura(anime.imgUrl, '../assets/img/logo_b.png'))}" alt="${escapeHtml(anime.title)}" style="height: 60%; object-fit: cover;">
     <div class="card-body" style="display: flex; flex-direction: column; flex-grow: 1; padding: 10px; font-size: 12px; justify-content: space-between;">
-      <h4 class="card-title" style="font-size: 14px; margin: 0;">${anime.title}</h4>
-      <p class="card-text truncate-description">${anime.description || ''}</p>
-      <h1 style="background-color: #7F00B2; color: white; font-size: 12px; text-align: center;">by @${anime.uploadedBy?.name || 'Anon'}</h1>
-      <button class="btn btn-sm btn-light mt-2" id="btnSeguirAutor" onclick="toggleFollowUsuario(event)" data-target-id="">
+      <h4 class="card-title" style="font-size: 14px; margin: 0;">${escapeHtml(anime.title)}</h4>
+      <p class="card-text truncate-description">${escapeHtml(anime.description || '')}</p>
+      <h1 style="background-color: #7F00B2; color: white; font-size: 12px; text-align: center;">by @${escapeHtml(anime.uploadedBy?.name || 'Anon')}</h1>
+      <button class="btn btn-sm btn-light mt-2" id="btnSeguirAutor" data-target-id=""></button>
     </div>
   `;
+
+  const btnSeguir = container.querySelector("#btnSeguirAutor");
+  if (btnSeguir && typeof toggleFollowUsuario === "function") {
+    btnSeguir.addEventListener("click", toggleFollowUsuario);
+  }
 }
 
 async function loadEpisodes(animeId, video, listContainer) {
@@ -62,14 +70,14 @@ async function loadEpisodes(animeId, video, listContainer) {
       li.style.cursor = "pointer";
       li.innerText = `${episode.number}. ${episode.title}`;
       li.addEventListener("click", () => {
-        video.src = episode.videoUrl;
+        video.src = urlSegura(episode.videoUrl);
         video.play();
       });
       listContainer.appendChild(li);
     });
 
     if (episodes[0]) {
-      video.src = episodes[0].videoUrl;
+      video.src = urlSegura(episodes[0].videoUrl);
     }
   } catch (err) {
     console.error("Error al cargar episodios:", err);

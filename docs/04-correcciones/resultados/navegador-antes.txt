@@ -1,0 +1,23 @@
+{
+  "violaciones_csp": {
+    "login.html": [],
+    "home.html": [],
+    "anime.html?id=507f1f77bcf86cd799439011": [],
+    "perfil.html": [],
+    "favoritos.html": [],
+    "upload.html": []
+  },
+  "xss_ejecutado": {
+    "login.html": 12,
+    "home.html": 12,
+    "anime.html?id=507f1f77bcf86cd799439011": 3,
+    "perfil.html": 0,
+    "favoritos.html": 0,
+    "upload.html": 0
+  },
+  "csp_bloquea_script_inyectado": false
+}
+
+Scripts maliciosos ejecutados: 27
+Violaciones de CSP en scripts legítimos o propios: 0
+La CSP bloquea un script inyectado directamente: False

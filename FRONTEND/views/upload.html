@@ -15,7 +15,7 @@
             integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN"
             crossorigin="anonymous"
         />
-        <script src="https://kit.fontawesome.com/5d505c9b72.js" crossorigin="anonymous"></script>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>
       body {
         background-color: black;
@@ -146,6 +146,7 @@
     }
 
     </style>
+    <script src="../controllers/utils.js"></script>
     <script src="../controllers/env.js"></script>
     <script src="../controllers/auth_controller.js"></script>
     <script src="../controllers/anime_controller.js"></script>
@@ -329,7 +330,8 @@
 
         <!--Cambio para Sakura original-->
         <script type="module">
-        import { DotLottie } from "https://cdn.jsdelivr.net/npm/@lottiefiles/dotlottie-web/+esm";
+        import { DotLottie } from "/assets/vendor/dotlottie-web-0.44.0/index.js";
+        DotLottie.setWasmUrl("/assets/vendor/dotlottie-web-0.44.0/dotlottie-player.wasm");
 
         // Inicia animación
         new DotLottie({

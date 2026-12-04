@@ -17,7 +17,8 @@ Proyecto final del curso, enfocado en desarrollo seguro: requerimientos, modelad
 | Frontend | HTML, CSS, Bootstrap 5, JavaScript (vanilla) |
 | Backend | Node.js, Express 5 |
 | Base de datos | MongoDB (Atlas) con Mongoose |
-| Autenticación | JWT (`jsonwebtoken`) y contraseñas con hash scrypt |
+| Autenticación | JWT (`jsonwebtoken`, HS256) y contraseñas con hash scrypt |
+| Seguridad | helmet (CSP y cabeceras), express-rate-limit, validación de archivos por contenido |
 | Archivos | Multer (imágenes y videos en disco) |
 
 ## Estructura del repositorio
@@ -62,13 +63,16 @@ Edita `BACKEND/.env` y llena las variables:
 |----------|-------------|
 | `PORT` | Puerto del servidor (por defecto `3000`) |
 | `MONGO_URI` | Cadena de conexión de MongoDB |
-| `JWT_SECRET` | Secreto largo y aleatorio para firmar los tokens |
+| `JWT_SECRET` | Secreto aleatorio de **al menos 32 caracteres** para firmar los tokens. El servidor no arranca con uno más corto. |
+| `TRUST_PROXY` | (Opcional) Número de proxies inversos delante del servidor, para que el límite de peticiones use la IP real |
+| `RATE_LIMIT_LOGIN`, `RATE_LIMIT_REGISTRO`, `RATE_LIMIT_SUBIDAS`, `RATE_LIMIT_GENERAL` | (Opcionales) Ajustan los límites de peticiones |
 
 Después inicia el servidor:
 
 ```bash
 npm start        # modo normal
 npm run dev      # modo desarrollo, se reinicia al guardar cambios
+npm test         # pruebas automatizadas de seguridad
 ```
 
 Abre http://localhost:3000 en el navegador.
@@ -83,9 +87,9 @@ Las rutas están montadas en la raíz del servidor. Las marcadas con 🔒 requie
 |--------|------|-------------|
 | POST | `/users` | Registrar usuario |
 | POST | `/users/login` | Iniciar sesión (devuelve un JWT) |
-| GET | `/users` | Listar usuarios |
-| GET | `/users/:id` | Ver perfil de un usuario |
-| PUT | `/users/update` 🔒 | Actualizar el perfil propio |
+| GET | `/users?q=nombre` 🔒 | Buscar usuarios por nombre (solo id y nombre) |
+| GET | `/users/:id` | Ver perfil de un usuario (el correo solo lo ve el dueño) |
+| PUT | `/users/update` 🔒 | Actualizar el perfil propio (cambiar correo o contraseña pide `currentPassword`) |
 | DELETE | `/users/delete` 🔒 | Eliminar la cuenta propia |
 | PATCH | `/users/favoritos` 🔒 | Agregar o quitar un anime de favoritos |
 | PATCH | `/users/follow` 🔒 | Seguir o dejar de seguir a un usuario |

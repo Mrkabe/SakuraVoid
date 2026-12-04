@@ -1,4 +1,5 @@
-const local_url = "http://localhost:3000";
+// La API se sirve desde el mismo origen que las páginas.
+const local_url = window.location.origin;
 
 function validateLogin() {
     const pathname = window.location.pathname;
