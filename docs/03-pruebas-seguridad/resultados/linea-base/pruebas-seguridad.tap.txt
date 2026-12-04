@@ -1,0 +1,209 @@
+
+> sakuravoid-backend@1.0.0 test
+> node --test "tests/**/*.test.js"
+
+TAP version 13
+# Subtest: T-06: rechaza un archivo HTML declarado como imagen PNG
+not ok 1 - T-06: rechaza un archivo HTML declarado como imagen PNG
+  ---
+  duration_ms: 34.87979
+  type: 'test'
+  location: 'BACKEND/tests/seguridad.test.js:51:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Se aceptó el archivo y se guardó como 1796093281786-portada.html
+    
+    201 !== 400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 400
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (BACKEND/tests/seguridad.test.js:59:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: T-06: rechaza imágenes SVG (pueden contener JavaScript)
+not ok 2 - T-06: rechaza imágenes SVG (pueden contener JavaScript)
+  ---
+  duration_ms: 6.352665
+  type: 'test'
+  location: 'BACKEND/tests/seguridad.test.js:62:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Se aceptó el SVG y se guardó como 1796093281799-portada.svg
+    
+    201 !== 400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 400
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (BACKEND/tests/seguridad.test.js:68:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-06: rechaza un archivo que no es video aunque se declare video/mp4
+not ok 3 - T-06: rechaza un archivo que no es video aunque se declare video/mp4
+  ---
+  duration_ms: 4.117614
+  type: 'test'
+  location: 'BACKEND/tests/seguridad.test.js:71:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Se aceptó el archivo y se guardó como 1796093281803-episodio.html
+    
+    201 !== 400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 400
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (BACKEND/tests/seguridad.test.js:79:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-06: un archivo HTML en /storage no se entrega como text/html
+not ok 4 - T-06: un archivo HTML en /storage no se entrega como text/html
+  ---
+  duration_ms: 5.482455
+  type: 'test'
+  location: 'BACKEND/tests/seguridad.test.js:82:1'
+  failureType: 'testCodeFailure'
+  error: 'Se entregó como "text/html; charset=utf-8" sin CSP sandbox: el script corre en el origen de la app'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (BACKEND/tests/seguridad.test.js:94:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-21: las páginas incluyen Content-Security-Policy
+not ok 5 - T-21: las páginas incluyen Content-Security-Policy
+  ---
+  duration_ms: 3.686043
+  type: 'test'
+  location: 'BACKEND/tests/seguridad.test.js:101:1'
+  failureType: 'testCodeFailure'
+  error: 'Falta la cabecera Content-Security-Policy'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (BACKEND/tests/seguridad.test.js:103:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-21: las páginas no se pueden incrustar en iframes (clickjacking)
+not ok 6 - T-21: las páginas no se pueden incrustar en iframes (clickjacking)
+  ---
+  duration_ms: 3.076404
+  type: 'test'
+  location: 'BACKEND/tests/seguridad.test.js:106:1'
+  failureType: 'testCodeFailure'
+  error: 'Falta X-Frame-Options o frame-ancestors'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (BACKEND/tests/seguridad.test.js:110:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-21: las respuestas incluyen X-Content-Type-Options: nosniff
+not ok 7 - T-21: las respuestas incluyen X-Content-Type-Options: nosniff
+  ---
+  duration_ms: 3.073747
+  type: 'test'
+  location: 'BACKEND/tests/seguridad.test.js:113:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'nosniff'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'nosniff'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (BACKEND/tests/seguridad.test.js:115:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Control existente: no se revela la tecnología del servidor (X-Powered-By)
+ok 8 - Control existente: no se revela la tecnología del servidor (X-Powered-By)
+  ---
+  duration_ms: 2.969145
+  type: 'test'
+  ...
+# Subtest: Control existente: las rutas de escritura exigen token
+ok 9 - Control existente: las rutas de escritura exigen token
+  ---
+  duration_ms: 14.381296
+  type: 'test'
+  ...
+# Subtest: Control existente: rechaza un JWT sin firma (alg: none)
+ok 10 - Control existente: rechaza un JWT sin firma (alg: none)
+  ---
+  duration_ms: 3.829636
+  type: 'test'
+  ...
+# Subtest: Control existente: rechaza un JWT firmado con otro secreto
+ok 11 - Control existente: rechaza un JWT firmado con otro secreto
+  ---
+  duration_ms: 3.62635
+  type: 'test'
+  ...
+# PayloadTooLargeError: request entity too large
+#     at readStream (BACKEND/node_modules/raw-body/index.js:163:17)
+#     at getRawBody (BACKEND/node_modules/raw-body/index.js:116:12)
+#     at read (BACKEND/node_modules/body-parser/lib/read.js:74:3)
+#     at jsonParser (BACKEND/node_modules/body-parser/lib/types/json.js:125:5)
+#     at Layer.handleRequest (BACKEND/node_modules/router/lib/layer.js:152:17)
+#     at trimPrefix (BACKEND/node_modules/router/index.js:342:13)
+#     at BACKEND/node_modules/router/index.js:297:9
+#     at processParams (BACKEND/node_modules/router/index.js:582:12)
+#     at next (BACKEND/node_modules/router/index.js:291:5)
+#     at Function.handle (BACKEND/node_modules/router/index.js:186:3) {
+#   expected: 204833,
+#   length: 204833,
+#   limit: 102400,
+#   type: 'entity.too.large'
+# }
+# Subtest: Control existente: los cuerpos JSON mayores a 100 KB se rechazan
+ok 12 - Control existente: los cuerpos JSON mayores a 100 KB se rechazan
+  ---
+  duration_ms: 4.421182
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 5
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 394.376982

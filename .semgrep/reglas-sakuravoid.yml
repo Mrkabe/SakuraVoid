@@ -1,0 +1,102 @@
+# Reglas SAST propias de SakuraVoid.
+# Complementan las reglas de la comunidad de Semgrep con patrones específicos
+# que salieron del modelado de amenazas (docs/02-modelado-amenazas).
+rules:
+  - id: multer-filtro-solo-mimetype
+    message: >-
+      El filtro de archivos solo revisa el mimetype que declara el cliente.
+      Un atacante puede subir HTML o SVG declarándolo como imagen (T-06).
+      Valida el contenido real con magic bytes y usa una lista blanca de extensiones.
+    severity: ERROR
+    languages: [javascript]
+    metadata:
+      amenaza: T-06
+      requerimiento: RS-14
+      cwe: "CWE-434: Unrestricted Upload of File with Dangerous Type"
+    pattern: $FILE.mimetype.startsWith(...)
+
+  - id: multer-nombre-original
+    message: >-
+      El nombre del archivo guardado incluye el nombre original enviado por el cliente,
+      con su extensión. Genera el nombre en el servidor (UUID + extensión del tipo detectado) (T-06).
+    severity: WARNING
+    languages: [javascript]
+    metadata:
+      amenaza: T-06
+      requerimiento: RS-15
+      cwe: "CWE-73: External Control of File Name or Path"
+    pattern-either:
+      - pattern: $X + $FILE.originalname
+      - pattern: "`...${$FILE.originalname}...`"
+
+  - id: log-de-usuario-completo
+    message: >-
+      Se registra el objeto de usuario completo, que incluye el hash de la contraseña
+      y datos personales (T-15). Registra solo el id.
+    severity: WARNING
+    languages: [javascript]
+    metadata:
+      amenaza: T-15
+      requerimiento: RS-21
+      cwe: "CWE-532: Insertion of Sensitive Information into Log File"
+    pattern-either:
+      - pattern: console.$LOG(..., req.user, ...)
+      - pattern: console.$LOG(..., $DOC.uploadedBy, ...)
+
+  - id: error-interno-en-respuesta
+    message: >-
+      La respuesta incluye el objeto de error interno. Puede revelar detalles de la base
+      de datos o del código (T-14). Responde con un mensaje genérico y registra el detalle en el log.
+    severity: WARNING
+    languages: [javascript]
+    metadata:
+      amenaza: T-14
+      requerimiento: RS-20
+      cwe: "CWE-209: Generation of Error Message Containing Sensitive Information"
+    patterns:
+      - pattern-inside: |
+          try { ... } catch ($ERR) { ... }
+      - pattern-either:
+          - pattern: '$RES.status(...).json({..., error: $ERR, ...})'
+          - pattern: '$RES.status(...).json({..., $ERR, ...})'
+
+  - id: jwt-verify-sin-algoritmo
+    message: >-
+      jwt.verify se llama sin fijar los algoritmos permitidos. Agrega
+      { algorithms: ['HS256'] } como tercer argumento (T-02).
+    severity: WARNING
+    languages: [javascript]
+    metadata:
+      amenaza: T-02
+      requerimiento: RS-05
+      cwe: "CWE-347: Improper Verification of Cryptographic Signature"
+    patterns:
+      - pattern: jwt.verify($TOKEN, $SECRET)
+
+  - id: populate-expone-email
+    message: >-
+      Se incluye el correo del usuario en una respuesta que puede ser pública (T-13).
+      Selecciona solo los campos necesarios, por ejemplo 'name'.
+    severity: WARNING
+    languages: [javascript]
+    metadata:
+      amenaza: T-13
+      requerimiento: RS-09
+      cwe: "CWE-359: Exposure of Private Personal Information to an Unauthorized Actor"
+    patterns:
+      - pattern: $Q.populate($PATH, $FIELDS)
+      - metavariable-regex:
+          metavariable: $FIELDS
+          regex: .*email.*
+
+  - id: listado-publico-de-usuarios
+    message: >-
+      Se consultan todos los usuarios sin filtro. Si la ruta es pública, expone la lista
+      completa de cuentas (T-04, T-13).
+    severity: INFO
+    languages: [javascript]
+    metadata:
+      amenaza: T-04
+      requerimiento: RS-09
+      cwe: "CWE-200: Exposure of Sensitive Information to an Unauthorized Actor"
+    pattern: User.find()

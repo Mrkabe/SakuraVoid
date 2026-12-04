@@ -1,0 +1,106 @@
+[
+  {
+    "RuleID": "jwt",
+    "Description": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data.",
+    "File": "test.http",
+    "StartLine": 53,
+    "Commit": "616ba52afca3549a7b58050d2cee960c90a91dbd",
+    "Date": "2025-05-13T02:20:57Z"
+  },
+  {
+    "RuleID": "jwt",
+    "Description": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data.",
+    "File": "test.http",
+    "StartLine": 33,
+    "Commit": "cf933e9385caf6cb3920fd0a0c7cd9b97ec0e93f",
+    "Date": "2025-05-09T04:21:09Z"
+  },
+  {
+    "RuleID": "jwt",
+    "Description": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data.",
+    "File": "test.http",
+    "StartLine": 53,
+    "Commit": "cf933e9385caf6cb3920fd0a0c7cd9b97ec0e93f",
+    "Date": "2025-05-09T04:21:09Z"
+  },
+  {
+    "RuleID": "jwt",
+    "Description": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data.",
+    "File": "test.http",
+    "StartLine": 78,
+    "Commit": "cf933e9385caf6cb3920fd0a0c7cd9b97ec0e93f",
+    "Date": "2025-05-09T04:21:09Z"
+  },
+  {
+    "RuleID": "jwt",
+    "Description": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data.",
+    "File": "test.http",
+    "StartLine": 87,
+    "Commit": "cf933e9385caf6cb3920fd0a0c7cd9b97ec0e93f",
+    "Date": "2025-05-09T04:21:09Z"
+  },
+  {
+    "RuleID": "mongodb-uri-con-credenciales",
+    "Description": "Cadena de conexión de MongoDB con usuario y contraseña",
+    "File": "BACKEND/database/conection.js",
+    "StartLine": 4,
+    "Commit": "77f74af4e72da38c440d59a0ca924c6fe97575fd",
+    "Date": "2025-05-08T23:16:36Z"
+  },
+  {
+    "RuleID": "mongodb-uri-con-credenciales",
+    "Description": "Cadena de conexión de MongoDB con usuario y contraseña",
+    "File": "BACKEND/database/conection.js",
+    "StartLine": 5,
+    "Commit": "77f74af4e72da38c440d59a0ca924c6fe97575fd",
+    "Date": "2025-05-08T23:16:36Z"
+  },
+  {
+    "RuleID": "jwt-secret-en-codigo",
+    "Description": "Secreto de firma JWT escrito en el código",
+    "File": "BACKEND/controllers/users_api_controller.js",
+    "StartLine": 5,
+    "Commit": "77f74af4e72da38c440d59a0ca924c6fe97575fd",
+    "Date": "2025-05-08T23:16:36Z"
+  },
+  {
+    "RuleID": "jwt-secret-en-codigo",
+    "Description": "Secreto de firma JWT escrito en el código",
+    "File": "BACKEND/middlewares/auth.js",
+    "StartLine": 4,
+    "Commit": "77f74af4e72da38c440d59a0ca924c6fe97575fd",
+    "Date": "2025-05-08T23:16:36Z"
+  },
+  {
+    "RuleID": "mongodb-uri-con-credenciales",
+    "Description": "Cadena de conexión de MongoDB con usuario y contraseña",
+    "File": "BACKEND/routes/api.js",
+    "StartLine": 19,
+    "Commit": "d2a411081125cb512a0fbeba30e02e3db8c63968",
+    "Date": "2025-05-08T07:26:07Z"
+  },
+  {
+    "RuleID": "mongodb-uri-con-credenciales",
+    "Description": "Cadena de conexión de MongoDB con usuario y contraseña",
+    "File": "BACKEND/database/conection.js",
+    "StartLine": 4,
+    "Commit": "120ca404ee45dfb026ba58e61f2637ef11b3ef0c",
+    "Date": "2025-05-08T06:20:39Z"
+  },
+  {
+    "RuleID": "mongodb-uri-con-credenciales",
+    "Description": "Cadena de conexión de MongoDB con usuario y contraseña",
+    "File": "BACKEND/routes/api.js",
+    "StartLine": 16,
+    "Commit": "4bc0a9ab6a493db6e66f084a7346890a2ae0bc52",
+    "Date": "2025-05-08T05:20:57Z"
+  },
+  {
+    "RuleID": "mongodb-uri-con-credenciales",
+    "Description": "Cadena de conexión de MongoDB con usuario y contraseña",
+    "File": "BACKEND/database/conection.js",
+    "StartLine": 4,
+    "Commit": "5223aea0fb101ea27425c1cf2ca823fa428712d9",
+    "Date": "2025-05-07T20:26:15Z"
+  }
+]

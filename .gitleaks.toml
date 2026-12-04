@@ -1,0 +1,29 @@
+# Configuración de Gitleaks para SakuraVoid.
+# Usa las reglas por defecto y agrega las que faltaban para este proyecto.
+title = "Gitleaks SakuraVoid"
+
+[extend]
+useDefault = true
+
+# Las reglas por defecto no detectan cadenas de conexión de MongoDB con usuario
+# y contraseña. En el historial de este repositorio existían (ver docs/03-pruebas-seguridad).
+[[rules]]
+id = "mongodb-uri-con-credenciales"
+description = "Cadena de conexión de MongoDB con usuario y contraseña"
+regex = '''mongodb(?:\+srv)?://[^\s:@/'"]+:([^\s@/'"]+)@[^\s'"]+'''
+secretGroup = 1
+keywords = ["mongodb://", "mongodb+srv://"]
+
+# Secreto JWT escrito directamente en el código.
+[[rules]]
+id = "jwt-secret-en-codigo"
+description = "Secreto de firma JWT escrito en el código"
+regex = '''(?i)(?:jwt_?)?secret\s*=\s*['"]([^'"]{3,})['"]'''
+secretGroup = 1
+keywords = ["secret"]
+[rules.allowlist]
+paths = ['''\.env\.example$''']
+
+[allowlist]
+description = "Valores de ejemplo que no son secretos reales"
+regexes = ['''CambiaEstaContrasena123''', '''PEGA_AQUI_[A-Z_]+''']
